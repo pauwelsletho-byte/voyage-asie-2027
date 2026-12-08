@@ -38,6 +38,7 @@ const ICONS = {
   hotel: '<path d="M7 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9a4 4 0 0 0-4-4z"/>',
   activite: '<path d="M22 10V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 1 1 0 4v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 1 1 0-4zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/>',
   moto: '<path d="M19.4 10.2 17 5h-4v2h2.7l1.1 2.4L13 13h-2.5L9 11h2V9H5v2h2l2 3.2A4 4 0 1 0 9.9 17H13l4.1-5.3.5 1A4 4 0 1 0 19.4 10.2zM6 19a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm12 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>',
+  bateau: '<path d="M20 21c-1.4 0-2.8-.5-4-1.3a7 7 0 0 1-8 0A7 7 0 0 1 4 21H2v2h2c1.4 0 2.7-.3 4-1a8.5 8.5 0 0 0 8 0c1.3.7 2.6 1 4 1h2v-2h-2zM3.9 19H4c1.6 0 3-.9 4-2 1 1.1 2.4 2 4 2s3-.9 4-2c1 1.1 2.4 2 4 2h.1l1.9-6.6a1 1 0 0 0-.7-1.3L20 10.6V6a2 2 0 0 0-2-2h-3V1H9v3H6a2 2 0 0 0-2 2v4.6l-1.3.5a1 1 0 0 0-.7 1.3L3.9 19zM6 6h12v4l-6-2-6 2V6z"/>',
   admin: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>',
 };
 const TYPES = { vol: "Vol", train: "Train", bus: "Bus / ferry", hotel: "Hébergement", activite: "Activité", moto: "Moto", admin: "Formalité" };
@@ -659,11 +660,12 @@ function viewDays() {
     const c = COUNTRIES[st?.c || "fr"];
     const head = st && st.id !== last ? `<p class="group" style="--c:${c.color}">${c.name === st.name ? "" : esc(c.name) + " · "}${esc(st.name)}</p>` : "";
     if (st) last = st.id;
-    const n = resasOn(iso).length;
+    const rs = resasOn(iso);
     return `${head}<button class="row ${iso === t ? "now" : ""}" style="--c:${c.color}" data-day="${iso}">
       <span class="date">${esc(fmt(iso))}</span>
       <span class="txt"><strong>${esc(act || trj || "")}</strong><small>${esc(nuit)}</small></span>
-      ${n ? `<span class="count">${n}</span>` : ""}
+      ${rs.length ? `<span class="dbadges">${rs.map((r) => { const ty = /ferry|croisi|bateau|speedboat/i.test(r.title || "") ? "bateau" : r.type, ok = r.status === "reserve";
+        return `<span class="dbadge ${ok ? "ok" : "todo"}" title="${esc(r.title)} · ${ok ? "réservé" : "à réserver"}">${icon(ty)}</span>`; }).join("")}</span>` : ""}
     </button>`;
   }).join("");
 }
@@ -1131,9 +1133,10 @@ function lodgingCard() {
     const e = stayEst(st), hs = hotelsFor(st).concat(st.id === "croisiere" ? S.resas.filter((r) => r.type !== "hotel" && /croisi/i.test(r.title || "")) : []);
     const amt = (r) => (r.paid > 0 ? +r.paid : priceEur(r.price));
     const done = hs.length && hs.every((r) => r.status === "reserve" && amt(r) != null);
-    if (done) { const v = hs.reduce((t, r) => t + amt(r), 0); real += v; nReal++; return `<div class="lrow done"><span>${esc(st.name)}</span><b>✓ ${money(Math.round(v))}</b>${e ? `<small>estimé ${money(Math.round(e))}${v < e ? ` · ${money(Math.round(e - v))} d'économie` : ""}</small>` : ""}</div>`; }
+    const names = hs.filter((r) => r.status === "reserve").map((r) => `<small class="lname">✓ ${esc(r.title)}${r.ref ? " · n° " + esc(r.ref) : ""}</small>`).join("");
+    if (done) { const v = hs.reduce((t, r) => t + amt(r), 0); real += v; nReal++; return `<div class="lrow done"><span>${esc(st.name)}</span><b>✓ ${money(Math.round(v))}</b>${names}${e ? `<small>estimé ${money(Math.round(e))}${v < e ? ` · ${money(Math.round(e - v))} d'économie` : ""}</small>` : ""}</div>`; }
     if (e == null) return ""; est += e;
-    return `<div class="lrow"><span>${esc(st.name)}</span><b>≈ ${money(Math.round(e))}</b>${hs.some((r) => r.status === "reserve") ? `<small>réservé, prix à remplir dans la fiche</small>` : ""}</div>`;
+    return `<div class="lrow"><span>${esc(st.name)}</span><b>≈ ${money(Math.round(e))}</b>${names}${hs.some((r) => r.status === "reserve") ? `<small>${hs.every((r) => r.status === "reserve") ? "réservé, prix à remplir dans la fiche" : "en partie réservé"}</small>` : `<small class="lnot">pas encore réservé</small>`}</div>`;
   }).join("");
   return `<h2 class="sect">Logements : ${money(Math.round(real + est))} au total</h2><details class="card paycard lodg"><summary><span>${nReal ? `${money(Math.round(real))} réservé (${nReal} étapes) + ≈ ${money(Math.round(est))} estimé` : `≈ ${money(Math.round(est))} estimé pour 2`}</span><b>Détail</b></summary>${rows}
     <p class="muted small">Estimation : chambre double en été, milieu de gamme. Dès qu'une étape est réservée avec son prix (ou le montant payé), le vrai prix remplace l'estimation.</p></details>`;
