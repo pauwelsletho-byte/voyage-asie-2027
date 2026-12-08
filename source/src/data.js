@@ -189,7 +189,7 @@ export const SEED_RESAS = [
   ["vol", "Vol Kunming → Hanoi", "2027-07-13", "Après-midi", "a_reserver", "100-200 €"],
   ["hotel", "Hôtel Hanoi (3 nuits)", "2027-07-13", "Vieux quartier", "a_reserver", ""],
   ["activite", "Croisière baie de Lan Ha", "2027-07-16", "Avec dépôt à Ninh Binh le 17", "a_reserver", "100-180 €"],
-  ["hotel", "Bungalow Ninh Binh (3 nuits)", "2027-07-17", "17 juillet + 20 au 22 juillet", "a_reserver", ""],
+  ["hotel", "Hôtel Ninh Binh, 1re nuit (17 juil.)", "2027-07-17", "Une nuit avant Pù Luông. Leur demander de garder les gros sacs et s'ils louent des motos", "a_reserver", ""],
   ["moto", "Moto Ninh Binh (3 jours)", "2027-07-17", "Pour Pù Luông", "a_reserver", "10-30 €/jour"],
   ["hotel", "Bungalow Pù Luông (2 nuits)", "2027-07-18", "Face à la vallée", "a_reserver", ""],
   ["train", "Train de nuit SE1 Ninh Binh → Đồng Hới", "2027-07-22", "Couchette à 4", "a_reserver", "25-30 €"],
@@ -213,6 +213,7 @@ export const SEED_RESAS = [
   ["hotel", "Hôtel Kuala Lumpur (1 nuit)", "2027-08-17", "Piscine sur le toit. Check-out le 18, sacs gardés à l'hôtel", "a_reserver", ""],
   ["train", "Train Zhangjiajie-Ouest → Furongzhen", "2027-07-02", "23 min, une dizaine de trains par jour", "a_reserver", "≈ 5 €"],
   ["hotel", "Auberge Furong Zhen (1 nuit)", "2027-07-02", "Vue sur la cascade si possible", "a_reserver", ""],
+  ["hotel", "Hôtel Ninh Binh (2 nuits, 20-22 juil.)", "2027-07-20", "Retour de Pù Luông. Garder la chambre le 22 jusqu'au train de minuit", "a_reserver", ""],
 ];
 
 export const CHECKLIST = [

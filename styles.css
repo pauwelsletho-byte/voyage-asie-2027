@@ -649,3 +649,18 @@ details.cdet[open] > summary .cbar { border-bottom-color: transparent; }
 .dbadge.todo { background: #FBE3DF; color: #C0392B; }
 .dbadge.ok { background: #DDF2E6; color: #1F7A4A; }
 .lrow .lname { color: var(--ink); } .lrow .lnot { color: #C0392B; }
+/* Dépenses : par poste */
+.poste { border-bottom: 1px solid var(--line); }
+.poste:last-of-type { border-bottom: 0; }
+.poste > summary { list-style: none; display: grid; grid-template-columns: 14px 1fr auto; gap: 4px 10px; align-items: center; padding: 12px 0 10px; cursor: pointer; }
+.poste > summary::-webkit-details-marker { display: none; }
+.poste .pdot { width: 12px; height: 12px; border-radius: 4px; background: var(--c); }
+.poste .ptxt { display: flex; flex-direction: column; min-width: 0; } .poste .ptxt small { color: var(--muted); font-size: 13px; }
+.poste .pv { font-size: 17px; }
+.poste > summary i { grid-column: 2 / -1; height: 5px; border-radius: 5px; background: linear-gradient(90deg, var(--c) calc(var(--p) * 100%), var(--soft) 0); }
+/* par lieu : barre découpée par poste */
+.srow { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; padding: 7px 0; font-size: 14px; }
+.srow .stack { grid-column: 1 / -1; display: flex; height: 8px; border-radius: 8px; overflow: hidden; background: var(--soft); }
+.srow .stack em { display: block; min-width: 3px; }
+.catleg { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+.catleg span { display: inline-flex; align-items: center; gap: 5px; } .catleg i { width: 10px; height: 10px; border-radius: 3px; }

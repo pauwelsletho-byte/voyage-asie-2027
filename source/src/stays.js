@@ -23,7 +23,7 @@ export const STAYS = {
   kunming: ["Près du lac Cuihu (翠湖)", "Sympa pour le soir. Le lendemain : environ 30 min de taxi jusqu'au marché aux champignons, puis l'aéroport.", ["trip", "booking"]],
   hanoi: ["Vieux quartier, côté ouest ou sud (vers Hàng Bông ou près du lac Hoàn Kiếm)", "Éviter Tạ Hiện (rue de la bière), très bruyante. Rue calme, chambre côté cour.", ["agoda", "booking"]],
   croisiere: ["À bord", "Opérateur qui dépose directement à Ninh Binh le 17. Remboursement en cas de typhon.", ["klook", "gyg"]],
-  ninhbinh: ["Bungalow dans les rizières de Tam Cốc, côté Hang Múa", "Le même hôtel pour les nuits du 17, 20 et 21. Demander qu'ils gardent les gros sacs pendant Pù Luông et s'ils louent des motos. Piscine.", ["agoda", "booking", "whatsapp"]],
+  ninhbinh: ["Bungalow dans les rizières de Tam Cốc, côté Hang Múa", "Deux séjours : la nuit du 17, puis les nuits du 20 et du 21 au retour de Pù Luông (même hôtel ou deux différents). Demander au premier de garder les gros sacs et s'il loue des motos. Piscine pour le retour.", ["agoda", "booking", "whatsapp"]],
   puluong: ["Bungalow en bambou vers Bản Đôn ou Bản Hiêu", "Vue sur la vallée et les rizières. Demander l'état de la route en juillet.", ["agoda", "booking", "whatsapp"]],
   phongnha: ["Guesthouse dans la vallée de Bong Lai, à 10 min du village", "Au calme, avec piscine. Vélos ou scooters à louer sur place.", ["agoda", "booking"]],
   hoian: ["Villa dans les rizières entre la vieille ville et la plage d'An Bàng (Cẩm Thanh, Cẩm Hà)", "À 10 min à vélo de la vieille ville, piscine, vélos fournis. L'étape la plus demandée du Vietnam.", ["agoda", "booking", "whatsapp"], true],

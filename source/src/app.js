@@ -129,6 +129,9 @@ function startData() {
     { coll: "resas", id: "seed-36-" + slug("Vol Hô Chi Minh-Ville → Siem Reap"), data: {}, ifSame: { notes: ["", SEED_RESAS[36][3]] } },
   ])).then(() => store().migrate("porte-ouest-2026-11-14", [
     { coll: "resas", id: "seed-07-" + slug("Guesthouse Wulingyuan (2 nuits)"), data: {}, ifSame: { title: ["Guesthouse Wulingyuan (2 nuits)", SEED_RESAS[7][1]], notes: ["Près de l'entrée du parc", SEED_RESAS[7][3]] } },
+  ])).then(() => store().migrate("ninhbinh-2026-12-08", [
+    { coll: "resas", id: "seed-24-" + slug("Bungalow Ninh Binh (3 nuits)"), data: {}, ifSame: { title: ["Bungalow Ninh Binh (3 nuits)", SEED_RESAS[24][1]], notes: ["17 juillet + 20 au 22 juillet", SEED_RESAS[24][3]] } },
+    { coll: "resas", id: "seed-48-" + slug(SEED_RESAS[48][1]), create: { type: "hotel", title: SEED_RESAS[48][1], date: SEED_RESAS[48][2], notes: SEED_RESAS[48][3], status: "a_reserver", price: "", files: [] } },
   ])).catch(() => {});
   S.unsubs.push(store().subscribe("resas", (items, m) => { if (items) S.resas = items; setSync(m); render(); }));
   S.unsubs.push(store().subscribe("checks", (items) => { if (items) S.checks = items; render(); }));
@@ -222,7 +225,7 @@ const todoFor = (st) => {
   if (st === STAGES[0]) ranges.push([TRIP.start, st.from]);
   if (st.id === "kl2") { const k1 = stageById.kl1; ranges.push([k1.from, k1.to], [st.to, isoOf(new Date(D(TRIP.end).getTime() + 86400000))]); }
   return S.resas.filter((r) => r.type !== "hotel" && r.status !== "reserve" && ranges.some(([f, t]) => r.date >= f && r.date < t)).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""))); };
-const hotelsFor = (stage) => stage ? S.resas.filter((r) => r.type === "hotel" && r.date >= stage.from && r.date < stage.to) : [];
+const hotelsFor = (stage) => stage ? S.resas.filter((r) => r.type === "hotel" && [[stage.from, stage.to], ...(stage.extra || [])].some(([f, t]) => r.date >= f && r.date < t)) : [];
 
 function resaCard(r) {
   const nf = (r.files || []).length;
@@ -1061,7 +1064,7 @@ function catBreak(list, color) {
     ${Object.entries(x.items).sort((a, b) => b[1] - a[1]).map(([d, v]) => `<div class="catitem"><span>${esc(d)}</span><span>${money(Math.round(v))}</span></div>`).join("")}</details>`).join("")}</div>`;
 }
 function budgetDaily(ex, budget) {
-  const t = todayIso(), plan = budgetPlan(budget);
+  const t = todayIso(), plan = budgetPlan(budget), CI = costItems().items;
   const spentOn = (iso) => ex.filter((e) => e.date === iso).reduce((s, e) => s + (e.eur || 0), 0);
   const by = {}; ex.forEach((e) => { const c = e.country || countryOn(e.date); by[c] = (by[c] || 0) + (e.eur || 0); });
   let top = "";
@@ -1083,12 +1086,12 @@ function budgetDaily(ex, budget) {
     const elapsed = plan.days.filter(([iso, cc]) => cc === c && iso <= t).length;
     return `<details class="cdet"><summary><div class="cbar ${sp > planned ? "over" : ""}" style="--c:${COUNTRIES[c].color}"><span>${esc(COUNTRIES[c].name)} <small class="muted">· ${plan.nDays[c]} j</small></span>
       <b>${sp ? money(Math.round(sp)) + " <small>/ " : "<small>"}${money(Math.round(planned))}</small></b><i style="--p:${Math.min(1, sp / planned)}"></i>
-      <small class="muted cday">Prévu ${money(Math.round(plan.perDay(c)))} par jour${elapsed && sp ? ` · dépensé ${money(Math.round(sp / elapsed))} par jour en moyenne` : ""}</small></div></summary>${catBreak(ex.filter((e) => (e.country || countryOn(e.date)) === c), COUNTRIES[c].color)}</details>`;
+      <small class="muted cday">Prévu ${money(Math.round(plan.perDay(c)))} par jour${elapsed && sp ? ` · dépensé ${money(Math.round(sp / elapsed))} par jour en moyenne` : ""}</small></div></summary>${stageBreak(c, CI)}</details>`;
   }).join("");
   const fr = by.fr || 0;
   const other = `<details class="cdet"><summary><div class="cbar ${fr > INTL_EST ? "over" : ""}" style="--c:${COUNTRIES.fr.color}"><span>Vols internationaux et divers</span><b>${fr ? money(Math.round(fr)) + " <small>/ " : "<small>"}${money(INTL_EST)}</small></b><i style="--p:${Math.min(1, fr / INTL_EST)}"></i></div></summary>${catBreak(ex.filter((e) => (e.country || countryOn(e.date)) === "fr"), COUNTRIES.fr.color)}</details>`;
-  return `${top}<h2 class="sect">Budget par pays</h2><div class="card">${rows}${other}
-    <p class="muted small">Touchez un pays pour le détail par catégorie. Tout compte : dépenses sur place et réservations payées (un hôtel est réparti sur ses nuits). Le budget est réparti selon le coût de la vie, plus élevé à Hong Kong et en Malaisie, plus bas au Vietnam ; il se règle dans Outils › Réglages.</p></div>`;
+  return `${top}<h2 class="sect">Par pays et par lieu</h2><div class="card">${catLegend()}${rows}${other}
+    <p class="muted small">Touchez un pays pour le détail par lieu : la barre montre la part de chaque poste (payé, à payer et estimé). La barre du pays compare ce qui est déjà payé au budget prévu. Tout compte : dépenses sur place et réservations payées (un hôtel est réparti sur ses nuits). Le budget est réparti selon le coût de la vie, plus élevé à Hong Kong et en Malaisie, plus bas au Vietnam ; il se règle dans Outils › Réglages.</p></div>`;
 }
 
 function viewMoney() {
@@ -1110,7 +1113,7 @@ function viewMoney() {
       <p class="owe">${owe}</p>
     </section>
     ${resaPayCard()}
-    ${lodgingCard()}
+    ${postesCard()}
     ${budgetDaily(all, budget)}
     ${ex.map((e) => { const h = e.date !== lastD ? `<h2 class="sect">${esc(fmtLong(e.date))}</h2>` : ""; lastD = e.date;
       return h + `<button class="card exp" data-exp="${esc(e.id)}"><span class="emain"><strong>${esc(e.desc || CATEGORIES[e.cat] || "Dépense")}</strong>
@@ -1127,20 +1130,53 @@ const stayEst = (st) => { const p = STAY_PRICE[st.id] || "", r = [...p.matchAll(
   if (!r.length) return null; const per = r.reduce((a, b) => a + b, 0) / r.length;
   const n = daysBetween(st.from, st.to) + (st.extra || []).reduce((a, [f, t]) => a + daysBetween(f, t), 0);
   return per * (p.includes("personne") ? 2 : n); };
-function lodgingCard() {
-  let est = 0, real = 0, nReal = 0;
+function lodgingData() {
+  let est = 0, real = 0, nReal = 0; const items = [];
   const rows = STAGES.filter((st) => STAYS[st.id]).map((st) => {
     const e = stayEst(st), hs = hotelsFor(st).concat(st.id === "croisiere" ? S.resas.filter((r) => r.type !== "hotel" && /croisi/i.test(r.title || "")) : []);
     const amt = (r) => (r.paid > 0 ? +r.paid : priceEur(r.price));
     const done = hs.length && hs.every((r) => r.status === "reserve" && amt(r) != null);
     const names = hs.filter((r) => r.status === "reserve").map((r) => `<small class="lname">✓ ${esc(r.title)}${r.ref ? " · n° " + esc(r.ref) : ""}</small>`).join("");
-    if (done) { const v = hs.reduce((t, r) => t + amt(r), 0); real += v; nReal++; return `<div class="lrow done"><span>${esc(st.name)}</span><b>✓ ${money(Math.round(v))}</b>${names}${e ? `<small>estimé ${money(Math.round(e))}${v < e ? ` · ${money(Math.round(e - v))} d'économie` : ""}</small>` : ""}</div>`; }
-    if (e == null) return ""; est += e;
+    if (done) { const v = hs.reduce((t, r) => t + amt(r), 0); real += v; nReal++;
+      hs.forEach((r) => items.push({ st: st.id, c: st.c, cat: "logement", eur: amt(r), kind: r.paid > 0 ? "paid" : "planned", label: r.title, id: r.id }));
+      return `<div class="lrow done"><span>${esc(st.name)}</span><b>✓ ${money(Math.round(v))}</b>${names}${e ? `<small>estimé ${money(Math.round(e))}${v < e ? ` · ${money(Math.round(e - v))} d'économie` : ""}</small>` : ""}</div>`; }
+    if (e == null) return ""; est += e; items.push({ st: st.id, c: st.c, cat: "logement", eur: e, kind: "est", label: st.name });
     return `<div class="lrow"><span>${esc(st.name)}</span><b>≈ ${money(Math.round(e))}</b>${names}${hs.some((r) => r.status === "reserve") ? `<small>${hs.every((r) => r.status === "reserve") ? "réservé, prix à remplir dans la fiche" : "en partie réservé"}</small>` : `<small class="lnot">pas encore réservé</small>`}</div>`;
   }).join("");
-  return `<h2 class="sect">Logements : ${money(Math.round(real + est))} au total</h2><details class="card paycard lodg"><summary><span>${nReal ? `${money(Math.round(real))} réservé (${nReal} étapes) + ≈ ${money(Math.round(est))} estimé` : `≈ ${money(Math.round(est))} estimé pour 2`}</span><b>Détail</b></summary>${rows}
-    <p class="muted small">Estimation : chambre double en été, milieu de gamme. Dès qu'une étape est réservée avec son prix (ou le montant payé), le vrai prix remplace l'estimation.</p></details>`;
+  return { rows, items, est, real, nReal };
 }
+// Tout ce que coûte le voyage : payé, réservé à payer, ou estimé (une ligne par montant, avec son étape et son poste)
+const CAT_COL = { logement: "#2E7D6B", transport: "#3B6EA8", activite: "#D08A2E", repas: "#C0533A", achat: "#8A5BB0", autre: "#8A9490" };
+function costItems() {
+  const L = lodgingData(), items = [...L.items];
+  S.expenses.forEach((e) => items.push({ st: stageOn(e.date)?.id, c: e.country || countryOn(e.date), cat: e.cat || "autre", eur: e.eur || 0, kind: "paid", label: e.desc || CATEGORIES[e.cat] || "Dépense" }));
+  S.resas.filter((r) => r.type !== "hotel" && !/croisi/i.test(r.title || "")).forEach((r) => {
+    const v = r.paid > 0 ? +r.paid : priceEur(r.price); if (v == null) return;
+    items.push({ st: stageOn(r.date)?.id, c: countryOn(r.date), cat: RESA_CAT[r.type] || "autre", eur: v, kind: r.paid > 0 ? "paid" : r.status === "reserve" ? "planned" : "est", label: r.title, id: r.id });
+  });
+  return { items, L };
+}
+const KIND = { paid: "✓ payé", planned: "à payer", est: "≈ estimé" };
+function postesCard() {
+  const { items, L } = costItems(), tot = items.reduce((t, i) => t + i.eur, 0);
+  const by = {}; items.forEach((i) => { const b = (by[i.cat] ||= { paid: 0, planned: 0, est: 0, list: [] }); b[i.kind] += i.eur; b.list.push(i); });
+  const rows = Object.keys(CATEGORIES).filter((k) => by[k]).map((k) => { const b = by[k], v = b.paid + b.planned + b.est;
+    const sub = [b.paid && `${money(Math.round(b.paid))} payé`, b.planned && `${money(Math.round(b.planned))} à payer`, b.est && `≈ ${money(Math.round(b.est))} estimé`].filter(Boolean).join(" · ");
+    const detail = k === "logement" ? L.rows : b.list.sort((x, y) => y.eur - x.eur).map((i) => `<div class="lrow ${i.kind === "paid" ? "done" : ""}"><span>${esc(i.label)}</span><b>${i.kind === "est" ? "≈ " : ""}${money(Math.round(i.eur))}</b><small${i.kind === "est" ? ' class="lnot"' : ""}>${KIND[i.kind]}${i.st ? " · " + esc(stageById[i.st]?.name || "") : ""}</small></div>`).join("");
+    return `<details class="poste"><summary><span class="pdot" style="--c:${CAT_COL[k]}"></span><span class="ptxt"><b>${esc(CATEGORIES[k])}</b><small>${sub}</small></span><b class="pv">${money(Math.round(v))}</b><i style="--p:${v / (tot || 1)};--c:${CAT_COL[k]}"></i></summary>${detail}</details>`; }).join("");
+  return `<h2 class="sect">Par poste · ${money(Math.round(tot))} au total</h2><div class="card paycard">${rows}
+    <p class="muted small">Payé, réservé à payer, ou estimé tant que ce n'est pas réservé. Hébergement : estimation par étape (double en été), remplacée par le vrai prix dès que la fiche est « Réservé » avec un prix.</p></div>`;
+}
+// détail d'un pays par étape, avec une barre découpée par poste
+function stageBreak(c, items) {
+  const sts = STAGES.filter((st) => st.c === c), byS = {};
+  items.filter((i) => i.c === c).forEach((i) => { const k = i.st || "_"; (byS[k] ||= {})[i.cat] = ((byS[k] ||= {})[i.cat] || 0) + i.eur; });
+  const row = (name, m) => { const v = Object.values(m).reduce((a, b) => a + b, 0);
+    return `<div class="srow"><span>${esc(name)}</span><b>${money(Math.round(v))}</b><i class="stack">${Object.keys(CATEGORIES).filter((k) => m[k]).map((k) => `<em style="flex:${m[k]};background:${CAT_COL[k]}" title="${esc(CATEGORIES[k])} ${money(Math.round(m[k]))}"></em>`).join("")}</i></div>`; };
+  const out = sts.filter((st) => byS[st.id]).map((st) => row(st.name, byS[st.id])).join("") + (byS._ ? row("Autres (trajets entre étapes…)", byS._) : "");
+  return `<div class="cbreak">${out || `<p class="muted small">Rien de prévu pour l'instant.</p>`}</div>`;
+}
+const catLegend = () => `<p class="catleg">${Object.keys(CATEGORIES).map((k) => `<span><i style="background:${CAT_COL[k]}"></i>${esc(CATEGORIES[k])}</span>`).join("")}</p>`;
 function resaPayCard() {
   const P = people(), t = todayIso();
   const paid = S.resas.filter((r) => r.paid > 0).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
