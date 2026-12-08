@@ -74,7 +74,7 @@ UID:resa-2027-04-01@asie2027
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
-SUMMARY:Asie 2027 : 13 réservations à faire
+SUMMARY:Asie 2027 : 14 réservations à faire
 DESCRIPTION:À réserver :\n• Hôtel Zhangjiajie ville (1 nuit) (Avril) : T
  rip.com\, Booking. Vérifier que l'hôtel accepte les étrangers.\n• Auber
  ge porte ouest\, Yangjiajie (2 nuits) (Avril) : Trip.com\, Booking. Vér
@@ -86,18 +86,21 @@ DESCRIPTION:À réserver :\n• Hôtel Zhangjiajie ville (1 nuit) (Avril) : T
  a (2 nuits) (Avril) : Trip.com\, Booking\n• Guesthouse Dali (2 nuits) (
  Avril) : Trip.com\, Booking\n• Hôtel Kunming (1 nuit) (Avril) : Trip.co
  m\, Booking\n• Vol Kunming → Hanoi (Avril) : Google Flights\, Vietnam A
- irlines\, China Eastern\n• Bungalow Ninh Binh (3 nuits) (Avril) : Agoda
- \, Booking. Tam Cốc\, avec piscine.\n• Bungalow Pù Luông (2 nuits) (Avr
- il) : Agoda\, Booking\n• Vol Hô Chi Minh-Ville → Siem Reap (Avril) : Go
- ogle Flights\, Vietnam Airlines\n• Hôtel Siem Reap (4 nuits) (Avril) : 
- Agoda\, Booking. Hôtel-boutique avec piscine.\n• Hôtel Kuala Lumpur (1 
- nuit) (Avril) : Agoda\, Booking. Piscine sur le toit.\n\nDétails et lie
- ns dans l'appli : https://pauwelsletho-byte.github.io/voyage-asie-2027/
+ irlines\, China Eastern\n• Hôtel Ninh Binh\, 1re nuit (17 juil.) (Avril
+ ) : Agoda\, Booking. Tam Cốc. Garde des sacs pendant Pù Luông\, locatio
+ n de moto.\n• Hôtel Ninh Binh (2 nuits\, 20-22 juil.) (Avril) : Agoda\,
+  Booking. Tam Cốc\, avec piscine. Late check-out le 22 (train de minuit
+ ).\n• Bungalow Pù Luông (2 nuits) (Avril) : Agoda\, Booking\n• Vol Hô C
+ hi Minh-Ville → Siem Reap (Avril) : Google Flights\, Vietnam Airlines\n
+ • Hôtel Siem Reap (4 nuits) (Avril) : Agoda\, Booking. Hôtel-boutique a
+ vec piscine.\n• Hôtel Kuala Lumpur (1 nuit) (Avril) : Agoda\, Booking. 
+ Piscine sur le toit.\n\nDétails et liens dans l'appli : https://pauwels
+ letho-byte.github.io/voyage-asie-2027/
 URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Asie 2027 : 13 réservations à faire
+DESCRIPTION:Asie 2027 : 14 réservations à faire
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT
