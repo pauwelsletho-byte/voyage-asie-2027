@@ -194,7 +194,7 @@ export const SEED_RESAS = [
   ["hotel", "Bungalow Pù Luông (2 nuits)", "2027-07-18", "Face à la vallée", "a_reserver", ""],
   ["train", "Train de nuit SE1 Ninh Binh → Đồng Hới", "2027-07-22", "Couchette à 4", "a_reserver", "25-30 €"],
   ["hotel", "Guesthouse Phong Nha (3 nuits)", "2027-07-23", "", "a_reserver", ""],
-  ["activite", "Excursion Tu Lan", "2027-07-24", "Plusieurs semaines avant", "a_reserver", "80-100 €"],
+  ["activite", "Excursion Tu Lan", "2027-07-24", "Plusieurs semaines avant, avec Oxalis (75 $ par personne)", "a_reserver", "≈ 70 €"],
   ["train", "Train Đồng Hới → Đà Nẵng", "2027-07-26", "", "a_reserver", "15-20 €"],
   ["hotel", "Villa Hội An (4 nuits)", "2027-07-26", "Avec piscine", "a_reserver", ""],
   ["train", "Train Đà Nẵng → Diêu Trì", "2027-07-30", "Le matin", "a_reserver", "12-18 €"],
