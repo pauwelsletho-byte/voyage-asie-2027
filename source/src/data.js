@@ -204,7 +204,7 @@ export const SEED_RESAS = [
   ["vol", "Vol Hô Chi Minh-Ville → Siem Reap", "2027-08-06", "Vietnam Airlines vers 16 h 30", "a_reserver", "100-160 €"],
   ["admin", "E-visa Cambodge", "2027-08-06", "evisa.gov.kh", "a_reserver", "≈ 33 €"],
   ["hotel", "Hôtel Siem Reap (4 nuits)", "2027-08-06", "Avec piscine", "a_reserver", ""],
-  ["vol", "Vol Siem Reap → Kuala Lumpur", "2027-08-10", "Vers 15 h (AirAsia, dernier vol du jour)", "a_reserver", "50-100 €"],
+  ["vol", "Vol Siem Reap → Kuala Lumpur", "2027-08-10", "Vers 15 h (AirAsia, dernier vol du jour). Prix sans bagage : ajouter environ 20-25 $ par bagage de 20 kg, ou prendre le tarif Value Pack", "a_reserver", "130-170 €"],
   ["hotel", "Hôtel KL près de TBS (1 nuit)", "2027-08-10", "", "a_reserver", ""],
   ["admin", "Carte d'arrivée Malaisie (MDAC)", "2027-08-10", "Dans les 3 jours avant", "a_reserver", ""],
   ["bus", "Bus TBS → Mersing + ferry Tioman", "2027-08-11", "Selon les marées", "a_reserver", "≈ 25 €"],

@@ -70,7 +70,7 @@ export const BOOKING = {
   "Vol Hô Chi Minh-Ville → Siem Reap": ["2027-04-01", "Avril", ["gflights", "vna"], ""],
   "E-visa Cambodge": ["2027-06-01", "En juin ou en route, avant le 6 août", ["evisa"], "Valable 3 mois : pas avant mai."],
   "Hôtel Siem Reap (4 nuits)": ["2027-04-01", "Avril", H, "Hôtel-boutique avec piscine."],
-  "Vol Siem Reap → Kuala Lumpur": ["2027-02-15", "Promo AirAsia fin février, sinon avril", ["airasia"], "Guetter les grosses promos (novembre, février)."],
+  "Vol Siem Reap → Kuala Lumpur": ["2027-02-15", "Promo AirAsia fin février, sinon avril", ["airasia"], "Guetter les grosses promos (novembre, février). Comparer avec le bagage compris (Value Pack) : le prix affiché est souvent sans bagage."],
   "Hôtel KL près de TBS (1 nuit)": ["2027-05-01", "Mai", H, "Près de la gare routière TBS."],
   "Carte d'arrivée Malaisie (MDAC)": ["2027-08-07", "Dans les 3 jours avant l'arrivée", ["mdac"], "Gratuit, uniquement sur le site officiel."],
   "Bus TBS → Mersing + ferry Tioman": ["2027-08-04", "Environ 1 semaine avant", ["g12go", "easybook"], "Horaires du ferry selon les marées."],

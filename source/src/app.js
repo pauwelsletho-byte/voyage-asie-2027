@@ -132,6 +132,8 @@ function startData() {
   ])).then(() => store().migrate("ninhbinh-2026-12-08", [
     { coll: "resas", id: "seed-24-" + slug("Bungalow Ninh Binh (3 nuits)"), data: {}, ifSame: { title: ["Bungalow Ninh Binh (3 nuits)", SEED_RESAS[24][1]], notes: ["17 juillet + 20 au 22 juillet", SEED_RESAS[24][3]] } },
     { coll: "resas", id: "seed-48-" + slug(SEED_RESAS[48][1]), create: { type: "hotel", title: SEED_RESAS[48][1], date: SEED_RESAS[48][2], notes: SEED_RESAS[48][3], status: "a_reserver", price: "", files: [] } },
+  ])).then(() => store().migrate("vol-srkl-2026-12-08", [
+    { coll: "resas", id: "seed-39-" + slug("Vol Siem Reap → Kuala Lumpur"), data: {}, ifSame: { price: ["50-100 €", SEED_RESAS[39][5]], notes: ["Vers 15 h (AirAsia, dernier vol du jour)", SEED_RESAS[39][3]] } },
   ])).catch(() => {});
   S.unsubs.push(store().subscribe("resas", (items, m) => { if (items) S.resas = items; setSync(m); render(); }));
   S.unsubs.push(store().subscribe("checks", (items) => { if (items) S.checks = items; render(); }));
