@@ -1,4 +1,5 @@
 import { TRIP, COUNTRIES, STAGES, DAYS, SEED_RESAS, CHECKLIST } from "./data.js";
+import { PLAN } from "./plan.js";
 import { STAYS, STAY_SITES, STAY_PRICE, ACT_EST, staySites } from "./stays.js";
 import { initStore, store, isDemo } from "./store.js";
 import { landscape, MOTIFS, TOOL_ICONS } from "./decor.js";
@@ -818,11 +819,14 @@ function openDay(iso, dir) {
     ${leg ? `<div class="legstrip" style="--c:${COUNTRIES[(stageById[leg[1]] || here || {}).c || "fr"].color}"><b>${esc(nm(leg[0]))}</b><span class="legline"><span class="legveh">${VEH[leg[2]] || "🚄"}</span></span><b>${esc(nm(leg[1]))}</b><small>≈ ${legKm(leg).toLocaleString("fr-FR")} km${leg[4] ? " · de nuit" : ""}${leg[5] ? `<br>⏱ ${esc(leg[5])}` : ""}</small></div>` : ""}`;
   const sh = openSheet(`<div class="sheet-head"><div class="daynav">${prev ? `<button class="x" data-dnav="${prev}" aria-label="Jour précédent">‹</button>` : ""}<h2>${esc(fmtLong(iso))}</h2>${next ? `<button class="x" data-dnav="${next}" aria-label="Jour suivant">›</button>` : ""}</div><button class="x" data-close aria-label="Fermer">✕</button></div>
     ${top}
+    ${travelMode() && PLAN[iso] ? dayTimeline(iso, here) + `<details class="moreinfo"><summary>Toutes les infos du jour : guide, logement, réservations</summary>` : ""}
     ${dayBlock(iso)}
     ${(() => { const g = guideOnDay(iso); return g.length ? `<h2 class="sect">Au programme</h2><div class="card guide">${g.map(([sid, it]) => guideItem(stageById[sid], it, false)).join("")}</div>` : ""; })()}
     ${resasOn(iso).map(resaCard).join("")}
     ${stageBlock(st, iso, { noGuide: guideOnDay(iso).length > 0 })}
-    ${st && guideOnDay(iso).length ? `<button class="btn wide" data-stage="${st.id}">Tout le programme de l'étape ›</button>` : ""}`);
+    ${st && guideOnDay(iso).length ? `<button class="btn wide" data-stage="${st.id}">Tout le programme de l'étape ›</button>` : ""}
+    ${travelMode() && PLAN[iso] ? "</details>" : ""}`);
+  sh.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => viewFile(b.dataset.f)));
   sh.querySelectorAll("[data-stage]").forEach((b) => (b.onclick = () => openStage(b.dataset.stage)));
   const goDay = (to, d) => { if (!to) return;
     const lg = LEGS.find((l) => l[3] === (d === "next" ? to : iso)), cst = whereOn(to) || st;
@@ -1029,6 +1033,26 @@ const ratesNote = () => S.settings.rates?.at ? `Taux du ${new Date(S.settings.ra
 const people = () => ({ p1: S.settings.people?.p1 || "Personne 1", p2: S.settings.people?.p2 || "Personne 2" });
 const me = () => { try { return localStorage.getItem("voyage-me") || "p1"; } catch { return "p1"; } };
 const setMe = (v) => { try { localStorage.setItem("voyage-me", v); } catch {} };
+const travelMode = () => { try { return localStorage.getItem("voyage-travel") === "1"; } catch { return false; } };
+
+// Mode voyage : le jour en déroulé horaire, billets à un geste
+function dayTimeline(iso, here) {
+  const lines = PLAN[iso]; if (!lines) return "";
+  const find = (ref) => ref && S.resas.find((r) => (r.title || "").toLowerCase().includes(ref.toLowerCase()));
+  const hm = (t) => { const [h, m] = t.split(":").map(Number); return h + m / 60; };
+  const now = iso === todayIso() ? hourIn(TZ[here?.c] || "Europe/Paris") : null;
+  const rows = lines.map(([t, ic, what, sub, x = {}]) => { const r = find(x.r); return { t: r?.date === iso && r.time ? r.time : t, ic, what, sub, x, r }; });
+  const nextI = now == null ? -1 : rows.findIndex((l) => hm(l.t) >= now);
+  const tix = [...new Set([...resasOn(iso), ...rows.map((l) => l.r).filter(Boolean)])].filter((r) => r.files?.length);
+  const fmtLeft = (h) => (h >= 1 ? `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, "0")}` : `${Math.round(h * 60)} min`);
+  return `${now != null && nextI >= 0 ? `<div class="tlnext"><small>Prochain</small><b>${esc(rows[nextI].t)} · ${esc(rows[nextI].what)}</b><small>dans ${fmtLeft(hm(rows[nextI].t) - now)}</small></div>` : ""}
+    <p class="tlnight">🛏 Nuit : ${esc(dayRow(iso)?.[4] || "")}</p>
+    ${tix.length ? `<div class="tltix"><small>Billets du jour</small>${tix.map((r) => `<button class="chip" data-f="${esc(r.files[0])}">🎫 ${esc(r.title)}</button>`).join("")}</div>` : ""}
+    <div class="card timeline">${rows.map((l, i) => `<div class="tl ${nextI >= 0 && i < nextI ? "past" : ""} ${i === nextI ? "next" : ""}">
+      <span class="tlt">${esc(l.t)}</span><span class="tli">${l.ic}</span>
+      <span class="tlw"><b>${esc(l.what)}</b>${l.sub ? `<small>${esc(l.sub)}</small>` : ""}
+        <span class="tlb">${l.r ? (l.r.files?.length ? `<button class="chip on" data-f="${esc(l.r.files[0])}">🎫 Billet</button>` : `<button class="chip ${l.r.status === "reserve" ? "" : "todo"}" data-resa="${esc(l.r.id)}">${l.r.status === "reserve" ? "✓ Réservé" : "À réserver"}</button>`) : ""}${l.x.loc ? `<button class="chip" data-show-loc="${esc(l.x.loc[0])}" data-show-fr="${esc(l.x.loc[1])}" data-show-lang="${esc(l.x.loc[2])}">Montrer au chauffeur</button>` : ""}</span></span></div>`).join("")}</div>`;
+}
 const countryOn = (iso) => (stageOn(iso) || stageById[dayRow(iso)?.[1]])?.c || "fr";
 // étape où l'on se trouve, même un jour de trajet (train de nuit…) : la dernière commencée
 const whereOn = (iso) => stageOn(iso) || stageById[dayRow(iso)?.[1]] || (iso >= TRIP.start && iso <= TRIP.end ? [...STAGES].reverse().find((s) => s.from <= iso) : null);
@@ -1441,6 +1465,7 @@ function viewSettings() {
       <label>Prénom 2<input name="p2" value="${esc(S.settings.people?.p2 || "")}" placeholder="Personne 2"></label></div>
     <label>Sur ce téléphone, je suis<select name="me"><option value="p1" ${me() === "p1" ? "selected" : ""}>${esc(P.p1)}</option><option value="p2" ${me() === "p2" ? "selected" : ""}>${esc(P.p2)}</option></select></label>
     <label>Apparence (sur ce téléphone)<select name="theme"><option value="light" ${getTheme() === "light" ? "selected" : ""}>Clair</option><option value="dark" ${getTheme() === "dark" ? "selected" : ""}>Sombre</option><option value="auto" ${getTheme() === "auto" ? "selected" : ""}>Comme l'iPhone</option></select></label>
+    <label>Page du jour (sur ce téléphone)<select name="travel"><option value="0" ${travelMode() ? "" : "selected"}>Préparation : toutes les infos</option><option value="1" ${travelMode() ? "selected" : ""}>Mode voyage : déroulé heure par heure</option></select></label>
     <label>Budget total du voyage pour deux, vols et logements compris (€)<input name="budget" inputmode="numeric" value="${esc(budget)}"></label>
     <button class="btn primary">Enregistrer</button></form>
     <div class="card"><p class="muted small">Connecté : ${esc(S.user?.email || "")} · version ${typeof __BUILD__ !== "undefined" ? __BUILD__ : "dev"}</p>${isDemo() ? "" : `<button class="btn danger sm" id="logout">Se déconnecter</button>`}</div>`;
@@ -1460,7 +1485,7 @@ function bindExtras(v) {
   if (sf) sf.onsubmit = (e) => { e.preventDefault(); const f = sf.elements;
     store().put("settings", "people", { p1: f.p1.value.trim(), p2: f.p2.value.trim() });
     store().put("settings", "budget", { total: Number(f.budget.value) || 10000 }); setMe(f.me.value);
-    try { localStorage.setItem("voyage-theme", f.theme.value); } catch {} applyTheme(f.theme.value); render(); };
+    try { localStorage.setItem("voyage-theme", f.theme.value); localStorage.setItem("voyage-travel", f.travel.value); } catch {} applyTheme(f.theme.value); render(); };
   const lo = $("#logout", v); if (lo) lo.onclick = () => confirmIn(lo, () => store().signOut());
 }
 
