@@ -1108,6 +1108,7 @@ function viewMoney() {
       <p class="owe">${owe}</p>
     </section>
     ${resaPayCard()}
+    ${lodgingCard()}
     ${budgetDaily(all, budget)}
     ${ex.map((e) => { const h = e.date !== lastD ? `<h2 class="sect">${esc(fmtLong(e.date))}</h2>` : ""; lastD = e.date;
       return h + `<button class="card exp" data-exp="${esc(e.id)}"><span class="emain"><strong>${esc(e.desc || CATEGORIES[e.cat] || "Dépense")}</strong>
@@ -1119,6 +1120,24 @@ function viewMoney() {
 // réservations : déjà payé / à payer bientôt / sur place
 const priceEur = (p) => { const m = String(p || "").match(/^[≈~\s]*(\d[\d\s]*)(?:[.,]\d+)?(?:\s*-\s*(\d[\d\s]*))?\s*€(?!\s*\/)/); if (!m) return null;
   const a = +m[1].replace(/\s/g, ""), b = m[2] ? +m[2].replace(/\s/g, "") : a; return (a + b) / 2; };
+// Logements : estimation par étape, remplacée par le vrai prix une fois réservé
+const stayEst = (st) => { const p = STAY_PRICE[st.id] || "", r = [...p.matchAll(/(\d+)–(\d+)/g)].map((m) => (+m[1] + +m[2]) / 2);
+  if (!r.length) return null; const per = r.reduce((a, b) => a + b, 0) / r.length;
+  const n = daysBetween(st.from, st.to) + (st.extra || []).reduce((a, [f, t]) => a + daysBetween(f, t), 0);
+  return per * (p.includes("personne") ? 2 : n); };
+function lodgingCard() {
+  let est = 0, real = 0, nReal = 0;
+  const rows = STAGES.filter((st) => STAYS[st.id]).map((st) => {
+    const e = stayEst(st), hs = hotelsFor(st).concat(st.id === "croisiere" ? S.resas.filter((r) => r.type !== "hotel" && /croisi/i.test(r.title || "")) : []);
+    const amt = (r) => (r.paid > 0 ? +r.paid : priceEur(r.price));
+    const done = hs.length && hs.every((r) => r.status === "reserve" && amt(r) != null);
+    if (done) { const v = hs.reduce((t, r) => t + amt(r), 0); real += v; nReal++; return `<div class="lrow done"><span>${esc(st.name)}</span><b>✓ ${money(Math.round(v))}</b>${e ? `<small>estimé ${money(Math.round(e))}${v < e ? ` · ${money(Math.round(e - v))} d'économie` : ""}</small>` : ""}</div>`; }
+    if (e == null) return ""; est += e;
+    return `<div class="lrow"><span>${esc(st.name)}</span><b>≈ ${money(Math.round(e))}</b>${hs.some((r) => r.status === "reserve") ? `<small>réservé, prix à remplir dans la fiche</small>` : ""}</div>`;
+  }).join("");
+  return `<h2 class="sect">Logements : ${money(Math.round(real + est))} au total</h2><details class="card paycard lodg"><summary><span>${nReal ? `${money(Math.round(real))} réservé (${nReal} étapes) + ≈ ${money(Math.round(est))} estimé` : `≈ ${money(Math.round(est))} estimé pour 2`}</span><b>Détail</b></summary>${rows}
+    <p class="muted small">Estimation : chambre double en été, milieu de gamme. Dès qu'une étape est réservée avec son prix (ou le montant payé), le vrai prix remplace l'estimation.</p></details>`;
+}
 function resaPayCard() {
   const P = people(), t = todayIso();
   const paid = S.resas.filter((r) => r.paid > 0).sort((a, b) => (a.date || "").localeCompare(b.date || ""));

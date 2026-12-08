@@ -636,3 +636,9 @@ details.cdet[open] > summary .cbar { border-bottom-color: transparent; }
 @media (min-width: 900px) and (hover: hover) { html { zoom: 1.25; } .sheet-body { max-height: calc(92dvh / 1.25); } .login, body { min-height: calc(100dvh / 1.25); } }
 @media (min-width: 1300px) and (hover: hover) { html { zoom: 1.45; } .sheet-body { max-height: calc(92dvh / 1.45); } .login, body { min-height: calc(100dvh / 1.45); } }
 .stay .stayprice { font-weight: 600; color: var(--accent); margin: 2px 0 4px; }
+.lodg > summary { list-style: none; display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; cursor: pointer; font-weight: 600; }
+.lodg > summary::-webkit-details-marker { display: none; }
+.lodg > summary b { color: var(--accent); white-space: nowrap; }
+.lrow { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 8px 0; border-top: 1px dashed var(--line); }
+.lrow small { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+.lrow.done b { color: var(--accent); }
