@@ -635,3 +635,4 @@ details.cdet[open] > summary .cbar { border-bottom-color: transparent; }
 /* le zoom agrandit aussi les unités dvh : on les divise d'autant */
 @media (min-width: 900px) and (hover: hover) { html { zoom: 1.25; } .sheet-body { max-height: calc(92dvh / 1.25); } .login, body { min-height: calc(100dvh / 1.25); } }
 @media (min-width: 1300px) and (hover: hover) { html { zoom: 1.45; } .sheet-body { max-height: calc(92dvh / 1.45); } .login, body { min-height: calc(100dvh / 1.45); } }
+.stay .stayprice { font-weight: 600; color: var(--accent); margin: 2px 0 4px; }

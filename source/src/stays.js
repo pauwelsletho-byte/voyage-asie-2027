@@ -17,7 +17,7 @@ export const STAYS = {
   furong: ["Dans le vieux village, côté cascade", "Chambre « vue cascade » (瀑布景观). Éviter la ville neuve et les hôtels près de la gare.", ["trip"]],
   fenghuang: ["Vieille ville, au bord de la rivière Tuo, près d'une des entrées", "Chambre vue rivière (河景房). Lire les avis sur le bruit (bars sur certaines berges). Vieille ville piétonne : près d'une entrée = moins de sacs à porter.", ["trip", "booking"], true],
   huangguoshu: ["Petites guesthouses du bourg de Huangguoshu / Baishui (白水镇), à pied du guichet d'entrée", "Pas cher et suffisant pour une nuit. Idées : Qipan Xiaoyuan (800 m du guichet), Yunqi Guesthouse (rue de restaurants à côté), Bangshan Yunta (navette gratuite depuis la gare). Trier par prix sur Trip.com, vérifier « accepte les étrangers ».", ["trip"]],
-  gorges: ["Halfway Guesthouse (中途客栈), sur le sentier", "Chambre avec vue. Peu de chambres et très demandé en été : le plus urgent de la Chine. Sinon, contacter la guesthouse directement.", ["trip", "booking"], true],
+  gorges: ["Halfway Guesthouse (中途客栈), sur le sentier", "Chambre double avec vue et salle de bain. Peu de chambres avec vue, et pas de vrai plan B à proximité. Alternative juste à côté : Muyun Banshan Homestay (暮云半山民宿), balcons avec vue. Comparer Trip.com, Booking et le contact direct.", ["trip", "booking"], true],
   shangrila: ["Vieille ville de Dukezong (独克宗古城)", "Hôtel-boutique tibétain. À 3 200 m les nuits sont fraîches : chauffage ou couverture chauffante.", ["trip", "booking"]],
   dali: ["Bord du lac Erhai côté Caicun ou Longkan, à 15 min de la vieille ville", "Chambre vue lac. Shuanglang est plus joli mais à près d'1 h de tout : trop loin pour 2 nuits.", ["trip", "booking"]],
   kunming: ["Près du lac Cuihu (翠湖)", "Sympa pour le soir. Le lendemain : environ 30 min de taxi jusqu'au marché aux champignons, puis l'aéroport.", ["trip", "booking"]],
@@ -34,5 +34,8 @@ export const STAYS = {
   tioman: ["Salang (plus animé, centres de plongée, snorkeling) ou Air Batang (plus calme, chalets sur la plage)", "Choisir d'abord le centre de plongée PADI : beaucoup proposent cours + logement.", ["whatsapp", "agoda", "booking"]],
   kl2: ["Bukit Bintang (à côté de Jalan Alor) ou KLCC", "Piscine sur le toit. Demander la garde des sacs le 18 jusqu'au soir (vol à 2 h).", ["agoda", "booking"]],
 };
+
+// Prix indicatif d'une chambre double par nuit en juillet-août, milieu de gamme (estimation, à vérifier)
+export const STAY_PRICE = {"hongkong": "100–150 €", "zhangjiajie": "ville 30–50 €, porte ouest 40–70 €", "furong": "40–70 €", "fenghuang": "35–60 €", "huangguoshu": "25–45 €", "gorges": "40–60 €", "shangrila": "35–60 €", "dali": "40–70 €", "kunming": "30–45 €", "hanoi": "25–45 €", "croisiere": "120–200 € par personne, tout compris", "ninhbinh": "30–50 €", "puluong": "30–55 €", "phongnha": "20–40 €", "hoian": "30–60 €", "quynhon": "25–50 €", "hcmc": "30–60 €", "siemreap": "25–50 €", "kl1": "25–40 €", "tioman": "25–50 €", "kl2": "50–80 €"};
 
 export const staySites = (id) => (STAYS[id]?.[2] || []).map((k) => SITES[k]).filter(Boolean);

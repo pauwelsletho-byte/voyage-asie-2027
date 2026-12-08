@@ -1,5 +1,5 @@
 import { TRIP, COUNTRIES, STAGES, DAYS, SEED_RESAS, CHECKLIST } from "./data.js";
-import { STAYS, STAY_SITES, staySites } from "./stays.js";
+import { STAYS, STAY_SITES, STAY_PRICE, staySites } from "./stays.js";
 import { initStore, store, isDemo } from "./store.js";
 import { landscape, MOTIFS, TOOL_ICONS } from "./decor.js";
 import { FOODS, foodId, foodsForStage } from "./food.js";
@@ -716,14 +716,15 @@ function openPaste() {
 const stayBooked = (st) => { const h = hotelsFor(st); return h.length > 0 && h.every((r) => r.status === "reserve"); };
 function stayBlock(st, noBadge) {
   const s = STAYS[st.id]; if (!s) return `<p>${esc(st.sleep)}</p>`;
-  return `<div class="stay">${s[3] && !noBadge ? `<span class="stayfirst">À réserver en premier</span>` : ""}<p><b>${esc(s[0])}</b></p><p class="muted small">${esc(s[1])}</p>${staySites(st.id).length ? `<div class="bksites">${staySites(st.id).map(([n, u]) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>` : ""}</div>`;
+  return `<div class="stay">${s[3] && !noBadge ? `<span class="stayfirst">À réserver en premier</span>` : ""}<p><b>${esc(s[0])}</b></p>${STAY_PRICE[st.id] ? `<p class="stayprice">≈ ${esc(STAY_PRICE[st.id])}${STAY_PRICE[st.id].includes("personne") ? "" : " la nuit pour 2"}</p>` : ""}<p class="muted small">${esc(s[1])}</p>${staySites(st.id).length ? `<div class="bksites">${staySites(st.id).map(([n, u]) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>` : ""}</div>`;
 }
 function staysPrep() {
   const nights = (st) => daysBetween(st.from, st.to) + (st.extra || []).reduce((a, [f, t]) => a + daysBetween(f, t), 0);
   const list = STAGES.filter((st) => STAYS[st.id] && st.id !== "croisiere"), nb = list.filter(stayBooked).length;
   const rows = list.map((st) => { const ok = stayBooked(st);
-    return `<details class="stayrow${ok ? " booked" : ""}"><summary><span class="stnum" style="--c:${COUNTRIES[st.c].color}">${stageNum(st.id)}</span><span><b>${esc(st.name.replace(" (nuit tampon)", ", 1re nuit"))}</b>${ok ? `<span class="staybooked">✓ Réservé</span>` : STAYS[st.id][3] ? `<span class="stayfirst">en premier</span>` : ""}<small>${esc(fmt(st.from))} · ${nights(st)} ${nights(st) > 1 ? "nuits" : "nuit"}</small></span></summary>${ok ? `<div class="stay">${hotelsFor(st).map((r) => `<p>✓ <b>${esc(r.title)}</b>${r.ref ? ` · n° ${esc(r.ref)}` : ""}</p>`).join("")}</div>` : stayBlock(st, true)}</details>`; }).join("");
+    return `<details class="stayrow${ok ? " booked" : ""}"><summary><span class="stnum" style="--c:${COUNTRIES[st.c].color}">${stageNum(st.id)}</span><span><b>${esc(st.name.replace(" (nuit tampon)", ", 1re nuit"))}</b>${ok ? `<span class="staybooked">✓ Réservé</span>` : STAYS[st.id][3] ? `<span class="stayfirst">en premier</span>` : ""}<small>${esc(fmt(st.from))} · ${nights(st)} ${nights(st) > 1 ? "nuits" : "nuit"}${STAY_PRICE[st.id] ? " · ≈ " + esc(STAY_PRICE[st.id].replace(/ville .*porte ouest /, "")) : ""}</small></span></summary>${ok ? `<div class="stay">${hotelsFor(st).map((r) => `<p>✓ <b>${esc(r.title)}</b>${r.ref ? ` · n° ${esc(r.ref)}` : ""}</p>`).join("")}</div>` : stayBlock(st, true)}</details>`; }).join("");
   return `<h2 class="sect">Logements : où chercher · ${nb}/${list.length} réservés</h2>
+    <p class="muted small">Prix : estimation pour une chambre double en juillet-août, milieu de gamme. Ça peut varier, comparez toujours.</p>
     <details class="card stayrow"><summary><span class="stnum" style="--c:#5B6964">?</span><span><b>Quels sites selon le pays</b></span></summary><div class="stay">${STAY_SITES.map(([p, t]) => `<p><b>${esc(p)}</b> · ${esc(t)}</p>`).join("")}</div></details>
     <div class="card list">${rows}</div>`;
 }
