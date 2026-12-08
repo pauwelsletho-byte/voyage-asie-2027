@@ -8,7 +8,7 @@ import { TIPS, APPS } from "./tips.js";
 import { guideFor, guideOnDay } from "./guide.js";
 import { scene } from "./scenes.js";
 import { splash, stampOverlay, confetti, flap, countUp, moment, pullToRefresh, calm } from "./anim.js";
-import { pdfText, parseConfirmation } from "./pdfread.js";
+import { pdfText, parseConfirmation, pdfPages } from "./pdfread.js";
 import { LEGS, legKm } from "./stats.js";
 import { WMO, cachedForecast, fetchForecast, fetchClimateAll, cachedClimate, cachedAlerts, fetchAlerts, kmBetween } from "./weather.js";
 import { bookingFor as bkByTitle, bookingPeriod } from "./booking.js";
@@ -839,6 +839,9 @@ function openResa(r) {
     <div class="sheet-head"><h2>${isNew ? "Nouvelle réservation" : "Réservation"}</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
     ${(() => { const bk = bookingFor(r); return bk && r.status !== "reserve" ? `<div class="bkbox"><p class="kicker">Quand réserver</p><p><b>${esc(bk.when)}</b></p>${bk.tip ? `<p class="muted small">${esc(bk.tip)}</p>` : ""}${bk.sites.length ? `<div class="bksites">${bk.sites.map(([n, u]) => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>` : ""}</div>` : ""; })()}
     <form id="rf" class="form">
+      <div class="files"><div id="fl"></div>
+        <label class="btn addfile">+ Ajouter un billet (photo, capture, PDF)<input type="file" id="fi" accept="image/*,application/pdf" multiple hidden></label>
+        <p class="muted small" id="fs"></p><div id="pdfmsg"></div></div>
       <label>Titre<input name="title" value="${esc(r.title || "")}" required placeholder="Ex. Hôtel Fenghuang"></label>
       <div class="two">
         <label>Type<select name="type">${Object.entries(TYPES).map(([k, l]) => `<option value="${k}" ${r.type === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -865,9 +868,6 @@ function openResa(r) {
       <label>Adresse en langue locale (à montrer au chauffeur)<textarea name="localAddr" rows="2" placeholder="Copiez ici l'adresse en chinois ou en vietnamien de la confirmation">${esc(r.localAddr || "")}</textarea></label>
       ${r.localAddr || r.place ? `<div class="btnrow">${r.localAddr ? `<button type="button" class="btn sm" id="showaddr">Afficher en grand</button>` : ""}<button type="button" class="btn sm" id="goaddr">📍 Y aller</button></div>` : ""}
       <label>Notes<textarea name="notes" rows="3">${esc(r.notes || "")}</textarea></label>
-      <div class="files"><h3>Billets et documents</h3><div id="fl"></div>
-        <label class="btn addfile">Ajouter un billet (photo, capture, PDF)<input type="file" id="fi" accept="image/*,application/pdf" multiple hidden></label>
-        <p class="muted small" id="fs"></p><div id="pdfmsg"></div></div>
       <div class="actions">
         ${isNew ? "" : `<button type="button" class="btn danger" id="del">Supprimer</button>`}
         <button class="btn primary" type="submit">Enregistrer</button>
@@ -876,8 +876,8 @@ function openResa(r) {
   const fl = $("#fl", sh), fs = $("#fs", sh);
   const drawFiles = () => {
     fl.innerHTML = files.map((id) => { const m = S.files.find((f) => f.id === id);
-      return `<div class="file"><button type="button" class="fopen" data-f="${esc(id)}">${esc(m?.name || "Fichier (en cours de synchronisation)")}</button>
-        <small>${m ? Math.round(m.size / 1024) + " Ko" : ""}</small><button type="button" class="fdel" data-fd="${esc(id)}" aria-label="Retirer">✕</button></div>`; }).join("") || `<p class="muted small">Aucun fichier.</p>`;
+      return `<div class="file ticket"><button type="button" class="fopen" data-f="${esc(id)}"><span class="ticon">${m?.type?.startsWith("image/") ? "🖼️" : "🎫"}</span><span class="tname"><b>Ouvrir le billet</b><small>${esc(m?.name || "en cours de synchronisation")}</small></span><span class="tgo">›</span></button>
+        <button type="button" class="fdel" data-fd="${esc(id)}" aria-label="Retirer le fichier">✕</button></div>`; }).join("");
     fl.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => viewFile(b.dataset.f)));
     fl.querySelectorAll("[data-fd]").forEach((b) => (b.onclick = () => confirmIn(b, async () => {
       const id = b.dataset.fd; files = files.filter((x) => x !== id); drawFiles();
@@ -953,14 +953,20 @@ async function prepareFile(f, max = 2000, q = 0.85) {
 async function viewFile(id) {
   const meta = S.files.find((f) => f.id === id);
   const ov = document.createElement("div"); ov.className = "viewer";
-  ov.innerHTML = `<div class="vbar"><button class="btn sm" data-x>Fermer</button><span>${esc(meta?.name || "")}</span><button class="btn sm" data-share>Partager</button></div><div class="vbody"><p class="muted">Ouverture…</p></div>`;
+  ov.innerHTML = `<div class="vbar"><button class="btn sm" data-x>Fermer</button><button class="btn sm" data-zoom>🔍 Zoom</button><button class="btn sm" data-share>Partager</button></div><div class="vbody"><p class="muted">Ouverture…</p></div>`;
+  ov.querySelector("[data-zoom]").onclick = (e) => { const z = ov.classList.toggle("zoomed"); e.target.textContent = z ? "🔍 Ajuster" : "🔍 Zoom"; };
   document.body.appendChild(ov);
   ov.querySelector("[data-x]").onclick = () => { ov.remove(); if (url) URL.revokeObjectURL(url); };
   let url = null, blob = null;
   try {
     blob = await store().loadFile(id, meta);
     url = URL.createObjectURL(blob);
-    ov.querySelector(".vbody").innerHTML = blob.type.startsWith("image/") ? `<img src="${url}" alt="">` : `<iframe src="${url}" title="Billet"></iframe>`;
+    const body = ov.querySelector(".vbody");
+    if (blob.type.startsWith("image/")) body.innerHTML = `<img src="${url}" alt="Billet">`;
+    else {
+      try { const pages = await pdfPages(blob, Math.min(body.clientWidth, 900)); body.innerHTML = ""; pages.forEach((c) => body.appendChild(c)); }
+      catch { body.innerHTML = `<iframe src="${url}" title="Billet"></iframe>`; } // hors ligne sans lecteur : lecteur du téléphone
+    }
   } catch {
     ov.querySelector(".vbody").innerHTML = `<p class="muted">Ce fichier n'est pas encore sur ce téléphone. Ouvrez l'app une fois avec du réseau pour le récupérer.</p>`;
   }

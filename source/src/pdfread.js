@@ -20,6 +20,21 @@ export async function pdfText(file) {
   return out.replace(/[ \t ]+/g, " ");
 }
 
+// Pages du PDF en images nettes, à la largeur de l'écran (plus lisible que le lecteur intégré d'iOS)
+export async function pdfPages(blob, cssWidth, max = 12) {
+  const lib = await loadPdfJs();
+  const doc = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+  const out = [], dpr = Math.min(3, (window.devicePixelRatio || 1) * 2); // ×2 pour rester net avec le zoom
+  for (let p = 1; p <= Math.min(doc.numPages, max); p++) {
+    const page = await doc.getPage(p), vp0 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: (cssWidth * dpr) / vp0.width });
+    const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+    await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+    out.push(c);
+  }
+  return out;
+}
+
 const MONTHS = { jan: 1, janv: 1, janvier: 1, january: 1, feb: 2, fev: 2, "fév": 2, "févr": 2, fevrier: 2, "février": 2, february: 2, mar: 3, mars: 3, march: 3, apr: 4, avr: 4, avril: 4, april: 4, may: 5, mai: 5,
   jun: 6, juin: 6, june: 6, jul: 7, juil: 7, juillet: 7, july: 7, aug: 8, aout: 8, "août": 8, august: 8, sep: 9, sept: 9, septembre: 9, september: 9, oct: 10, octobre: 10, october: 10, nov: 11, novembre: 11, november: 11, dec: 12, "déc": 12, decembre: 12, "décembre": 12, december: 12 };
 const pad = (n) => String(n).padStart(2, "0");
