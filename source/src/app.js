@@ -1155,6 +1155,10 @@ function costItems() {
     const v = r.paid > 0 ? +r.paid : priceEur(r.price) * 2; if (!(v >= 0)) return;
     items.push({ st: stageOn(r.date)?.id, c: countryOn(r.date), cat: RESA_CAT[r.type] || "autre", eur: v, kind: r.paid > 0 ? "paid" : r.status === "reserve" ? "planned" : "est", label: r.title, id: r.id });
   });
+  // repas pour 2 par jour selon le pays (estimation : street food et petits restos, un verre de temps en temps)
+  const MEAL = { hk: 60, cn: 30, vn: 22, kh: 25, my: 35 }, meals = {};
+  DAYS.forEach(([iso]) => { const st = stageOn(iso), c = st?.c || countryOn(iso); if (MEAL[c]) { const k = st?.id || "_" + c; (meals[k] ||= { st: st?.id, c, v: 0, n: 0 }); meals[k].v += MEAL[c]; meals[k].n++; } });
+  Object.values(meals).forEach((m) => items.push({ st: m.st, c: m.c, cat: "repas", eur: m.v, kind: "est", label: `Repas, ${m.n} j × ${MEAL[m.c]} €` }));
   Object.entries(ACT_EST).forEach(([sid, list]) => list.forEach(([label, pp]) => items.push({ st: sid, c: stageById[sid]?.c, cat: "activite", eur: pp * 2, kind: "est", label })));
   return { items, L };
 }
@@ -1167,7 +1171,7 @@ function postesCard() {
     const detail = k === "logement" ? L.rows : b.list.sort((x, y) => y.eur - x.eur).map((i) => `<div class="lrow ${i.kind === "paid" ? "done" : ""}"><span>${esc(i.label)}</span><b>${i.kind === "est" ? "≈ " : ""}${money(Math.round(i.eur))}</b><small${i.kind === "est" ? ' class="lnot"' : ""}>${KIND[i.kind]}${i.st ? " · " + esc(stageById[i.st]?.name || "") : ""}</small></div>`).join("");
     return `<details class="poste"><summary><span class="pdot" style="--c:${CAT_COL[k]}"></span><span class="ptxt"><b>${esc(CATEGORIES[k])}</b><small>${sub}</small></span><b class="pv">${money(Math.round(v))}</b><i style="--p:${v / (tot || 1)};--c:${CAT_COL[k]}"></i></summary>${detail}</details>`; }).join("");
   return `<h2 class="sect">Par poste · ${money(Math.round(tot))} au total</h2><div class="card paycard">${rows}
-    <p class="muted small">Payé, réservé à payer, ou estimé tant que ce n'est pas réservé. Hébergement : estimation par étape (double en été), remplacée par le vrai prix dès que la fiche est « Réservé » avec un prix. Activités et trajets : prix par personne × 2, d'après le guide.</p></div>`;
+    <p class="muted small">Payé, réservé à payer, ou estimé tant que ce n'est pas réservé. Hébergement : estimation par étape (double en été), remplacée par le vrai prix dès que la fiche est « Réservé » avec un prix. Activités et trajets : prix par personne × 2, d'après le guide. Repas : 22 € par jour pour 2 au Vietnam, 25 € au Cambodge, 30 € en Chine, 35 € en Malaisie, 60 € à Hong Kong.</p></div>`;
 }
 // détail d'un pays par étape, avec une barre découpée par poste
 function stageBreak(c, items) {
