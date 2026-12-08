@@ -59,8 +59,9 @@ DTEND;VALUE=DATE:20270216
 SUMMARY:Asie 2027 : Vol Siem Reap → Kuala Lumpur
 DESCRIPTION:À réserver :\n• Vol Siem Reap → Kuala Lumpur (Promo AirAsia 
  fin février\, sinon avril) : AirAsia. Guetter les grosses promos (novem
- bre\, février).\n\nDétails et liens dans l'appli : https://pauwelsletho
- -byte.github.io/voyage-asie-2027/
+ bre\, février). Comparer avec le bagage compris (Value Pack) : le prix 
+ affiché est souvent sans bagage.\n\nDétails et liens dans l'appli : htt
+ ps://pauwelsletho-byte.github.io/voyage-asie-2027/
 URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -688,6 +689,37 @@ BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Hôtel Huangguoshu
   (1 nuit)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cancel-seed-15-halfway-guesthouse-1-nuit-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270704
+DTEND;VALUE=DATE:20270705
+SUMMARY:⏳ Dernier jour pour annuler gratuitement : Halfway Guesthouse (1
+  nuit)
+DESCRIPTION:Annulation gratuite jusqu'au 04/07/2027 inclus. Réservation 
+ n° 6037.393.973.\n\nDétails et liens dans l'appli : https://pauwelsleth
+ o-byte.github.io/voyage-asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Halfway Guesthous
+ e (1 nuit)
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Halfway Guesthous
+ e (1 nuit)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Halfway Guesthous
+ e (1 nuit)
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT
