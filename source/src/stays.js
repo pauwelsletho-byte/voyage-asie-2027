@@ -39,3 +39,24 @@ export const STAYS = {
 export const STAY_PRICE = {"hongkong": "100–150 €", "zhangjiajie": "ville 30–50 €, porte ouest 40–70 €", "furong": "40–70 €", "fenghuang": "35–60 €", "huangguoshu": "25–45 €", "gorges": "40–60 €", "shangrila": "35–60 €", "dali": "40–70 €", "kunming": "30–45 €", "hanoi": "25–45 €", "croisiere": "120–200 € par personne, tout compris", "ninhbinh": "30–50 €", "puluong": "30–55 €", "phongnha": "20–40 €", "hoian": "30–60 €", "quynhon": "25–50 €", "hcmc": "30–60 €", "siemreap": "25–50 €", "kl1": "25–40 €", "tioman": "25–50 €", "kl2": "50–80 €"};
 
 export const staySites = (id) => (STAYS[id]?.[2] || []).map((k) => SITES[k]).filter(Boolean);
+
+// Entrées et activités sur place sans fiche de réservation : prix par personne, estimés d'après le guide
+export const ACT_EST = {
+  hongkong: [["Téléphérique Ngong Ping, tram du Peak, ferries", 45]],
+  zhangjiajie: [["Ascenseur Bailong (2 trajets), téléphérique de Yangjiajie", 27]],
+  furong: [["Entrée du village de Furong", 14]],
+  fenghuang: [["Sites de la vieille ville, barque", 15]],
+  huangguoshu: [["Huangguoshu (entrée 2 jours + navettes)", 29]],
+  gorges: [["Entrée des gorges", 6]],
+  shangrila: [["Monastère de Songzanlin, vélo autour du lac Napa", 15]],
+  dali: [["Trois Pagodes, téléphérique de Cangshan (option)", 45]],
+  hanoi: [["Marionnettes sur l'eau, musées", 12]],
+  ninhbinh: [["Tam Cốc, Tràng An, Hang Múa, Cúc Phương, Thung Nham", 28]],
+  phongnha: [["Grotte de Phong Nha, Paradise Cave, Dark Cave", 33]],
+  hoian: [["Billet vieille ville, barque aux lanternes, cours de cuisine", 33]],
+  quynhon: [["Sortie bateau à Kỳ Co et snorkeling", 25]],
+  hcmc: [["Delta du Mékong ou Củ Chi, musées", 32]],
+  siemreap: [["Pass Angkor 3 jours (62 $), Beng Mealea, ACCB, cirque Phare", 96]],
+  kl2: [["Tours Petronas", 16]],
+  tioman: [["Sorties snorkeling", 15]],
+};

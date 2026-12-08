@@ -1,5 +1,5 @@
 import { TRIP, COUNTRIES, STAGES, DAYS, SEED_RESAS, CHECKLIST } from "./data.js";
-import { STAYS, STAY_SITES, STAY_PRICE, staySites } from "./stays.js";
+import { STAYS, STAY_SITES, STAY_PRICE, ACT_EST, staySites } from "./stays.js";
 import { initStore, store, isDemo } from "./store.js";
 import { landscape, MOTIFS, TOOL_ICONS } from "./decor.js";
 import { FOODS, foodId, foodsForStage } from "./food.js";
@@ -1151,9 +1151,11 @@ function costItems() {
   const L = lodgingData(), items = [...L.items];
   S.expenses.forEach((e) => items.push({ st: stageOn(e.date)?.id, c: e.country || countryOn(e.date), cat: e.cat || "autre", eur: e.eur || 0, kind: "paid", label: e.desc || CATEGORIES[e.cat] || "Dépense" }));
   S.resas.filter((r) => r.type !== "hotel" && !/croisi/i.test(r.title || "")).forEach((r) => {
-    const v = r.paid > 0 ? +r.paid : priceEur(r.price); if (v == null) return;
+    // prix estimés des fiches = par personne (le montant payé, lui, est pour 2)
+    const v = r.paid > 0 ? +r.paid : priceEur(r.price) * 2; if (!(v >= 0)) return;
     items.push({ st: stageOn(r.date)?.id, c: countryOn(r.date), cat: RESA_CAT[r.type] || "autre", eur: v, kind: r.paid > 0 ? "paid" : r.status === "reserve" ? "planned" : "est", label: r.title, id: r.id });
   });
+  Object.entries(ACT_EST).forEach(([sid, list]) => list.forEach(([label, pp]) => items.push({ st: sid, c: stageById[sid]?.c, cat: "activite", eur: pp * 2, kind: "est", label })));
   return { items, L };
 }
 const KIND = { paid: "✓ payé", planned: "à payer", est: "≈ estimé" };
@@ -1165,7 +1167,7 @@ function postesCard() {
     const detail = k === "logement" ? L.rows : b.list.sort((x, y) => y.eur - x.eur).map((i) => `<div class="lrow ${i.kind === "paid" ? "done" : ""}"><span>${esc(i.label)}</span><b>${i.kind === "est" ? "≈ " : ""}${money(Math.round(i.eur))}</b><small${i.kind === "est" ? ' class="lnot"' : ""}>${KIND[i.kind]}${i.st ? " · " + esc(stageById[i.st]?.name || "") : ""}</small></div>`).join("");
     return `<details class="poste"><summary><span class="pdot" style="--c:${CAT_COL[k]}"></span><span class="ptxt"><b>${esc(CATEGORIES[k])}</b><small>${sub}</small></span><b class="pv">${money(Math.round(v))}</b><i style="--p:${v / (tot || 1)};--c:${CAT_COL[k]}"></i></summary>${detail}</details>`; }).join("");
   return `<h2 class="sect">Par poste · ${money(Math.round(tot))} au total</h2><div class="card paycard">${rows}
-    <p class="muted small">Payé, réservé à payer, ou estimé tant que ce n'est pas réservé. Hébergement : estimation par étape (double en été), remplacée par le vrai prix dès que la fiche est « Réservé » avec un prix.</p></div>`;
+    <p class="muted small">Payé, réservé à payer, ou estimé tant que ce n'est pas réservé. Hébergement : estimation par étape (double en été), remplacée par le vrai prix dès que la fiche est « Réservé » avec un prix. Activités et trajets : prix par personne × 2, d'après le guide.</p></div>`;
 }
 // détail d'un pays par étape, avec une barre découpée par poste
 function stageBreak(c, items) {
