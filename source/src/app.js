@@ -532,7 +532,7 @@ function tripMap(t) {
   }).join("");
   const me = pos ? `<g class="me mdot-like" data-x="${pos.p[0]}" data-y="${pos.p[1]}"><circle cx="${pos.p[0]}" cy="${pos.p[1]}" r="14" class="halo"/><circle cx="${pos.p[0]}" cy="${pos.p[1]}" r="5"/></g>` : "";
   const caption = pos ? (pos.st ? `Vous êtes à <b>${esc(pos.st.name)}</b>` : "En route vers la prochaine étape")
-    : t < TRIP.start ? `${MAP_STAGES.length} étapes, ${daysBetween(TRIP.start, TRIP.end)} jours` : "Le voyage est terminé";
+    : t < TRIP.start ? `${MAP_STAGES.length} étapes, ${daysBetween(TRIP.start, TRIP.end) + 1} jours` : "Le voyage est terminé";
   const vb = S.mapVB || [0, 0, MAP_W, MAP_H];
   return `<section class="card mapcard">
     <div class="mapwrap"><svg viewBox="${vb.join(" ")}" class="tripmap ${drawCls} ${vb[2] < MAP_W ? "zoomed" : ""}" style="${drawStyle}" aria-label="Carte du parcours">

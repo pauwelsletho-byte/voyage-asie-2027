@@ -631,3 +631,7 @@ details.cdet[open] > summary .cbar { border-bottom-color: transparent; }
 .file.ticket .tname small { opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file.ticket .tgo { margin-left: auto; font-size: 24px; opacity: .8; }
 .file.ticket .fdel { color: rgba(255,255,255,.75); background: rgba(0,0,0,.12); border: 0; height: 100%; }
+/* PC : l'interface est pensée pour le téléphone, on l'agrandit sur grand écran */
+/* le zoom agrandit aussi les unités dvh : on les divise d'autant */
+@media (min-width: 900px) and (hover: hover) { html { zoom: 1.25; } .sheet-body { max-height: calc(92dvh / 1.25); } .login, body { min-height: calc(100dvh / 1.25); } }
+@media (min-width: 1300px) and (hover: hover) { html { zoom: 1.45; } .sheet-body { max-height: calc(92dvh / 1.45); } .login, body { min-height: calc(100dvh / 1.45); } }
