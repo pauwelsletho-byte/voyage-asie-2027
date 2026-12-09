@@ -800,13 +800,16 @@ function pageSwap(sh, d, show, v) {
   setTimeout(() => { ghost.remove(); veh?.remove(); nb.classList.remove("swapping"); }, 1450);
 }
 
+let backDay = null; // fiche ouverte depuis un jour : la fermer ramène au jour
 function openSheet(html) {
-  const sh = $("#sheet"); sh.innerHTML = `<div class="sheet-bg" data-close></div><div class="sheet-body">${html}</div>`; sh.hidden = false;
+  const sh = $("#sheet"); delete sh.dataset.day; sh.innerHTML = `<div class="sheet-bg" data-close></div><div class="sheet-body">${html}</div>`; sh.hidden = false;
   document.body.classList.add("locked");
   sh.querySelectorAll("[data-close]").forEach((b) => (b.onclick = closeSheet));
   return sh;
 }
-function closeSheet() { const sh = $("#sheet"); sh.hidden = true; sh.innerHTML = ""; document.body.classList.remove("locked"); }
+function closeSheet() { const sh = $("#sheet");
+  if (!sh.dataset.day && backDay && !sh.hidden) return openDay(backDay);
+  backDay = null; sh.hidden = true; sh.innerHTML = ""; document.body.classList.remove("locked"); }
 
 function openDay(iso, dir) {
   const st = stageById[dayRow(iso)?.[1]] || stageOn(iso);
@@ -827,6 +830,7 @@ function openDay(iso, dir) {
     ${stageBlock(st, iso, { noGuide: guideOnDay(iso).length > 0 })}
     ${st && guideOnDay(iso).length ? `<button class="btn wide" data-stage="${st.id}">Tout le programme de l'étape ›</button>` : ""}
     ${travelMode() && PLAN[iso] ? "</details>" : ""}`);
+  sh.dataset.day = iso; backDay = iso;
   sh.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => viewFile(b.dataset.f)));
   const tb = sh.querySelector("[data-travel]"); if (tb) tb.onclick = () => { try { localStorage.setItem("voyage-travel", travelMode() ? "0" : "1"); } catch {} openDay(iso); };
   sh.querySelectorAll("[data-stage]").forEach((b) => (b.onclick = () => openStage(b.dataset.stage)));
