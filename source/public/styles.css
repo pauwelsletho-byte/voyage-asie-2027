@@ -703,3 +703,4 @@ details.moreinfo { margin-top: 14px; } details.moreinfo > summary { cursor: poin
 .tl .gitem summary b{font-weight:600;font-size:.9em}
 .tl .gitem summary small{display:none}
 .tl.hasg .tlw > b::after{content:" ›";color:var(--accent)}
+.dmpin.approx span{border-style:dashed;opacity:.8}

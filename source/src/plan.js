@@ -476,3 +476,15 @@ export const PLAN = {
     ["13:00", "🏠", "Arrivée à Nice", "Mariage le 21 !"],
   ],
 };
+
+// Où se trouvera l'hôtel tant que son adresse n'est pas saisie (quartier visé, emplacement approximatif)
+export const HOTEL_ZONE = {
+  "Hôtel Hong Kong": "佐敦站", "Hôtel Zhangjiajie ville": "天门山索道", "Auberge porte ouest": "杨家界索道", "Auberge Furong": "芙蓉镇",
+  "Auberge Fenghuang": "凤凰古城", "Hôtel Huangguoshu": "黄果树风景区", "Halfway Guesthouse": "中途客栈", "Hôtel Shangri-La": "独克宗古城",
+  "Guesthouse Dali": "才村", "Hôtel Kunming": "翠湖公园", "Hôtel Hanoi": "Phố cổ Hà Nội", "Hôtel Ninh Binh, 1re nuit": "Tam Cốc",
+  "Hôtel Ninh Binh (2 nuits": "Tam Cốc", "Bungalow Pù Luông": "Pù Luông", "Guesthouse Phong Nha": "Phong Nha", "Villa Hội An": "Hội An",
+  "Hôtel Quy Nhon": "Quy Nhơn", "Hôtel Hô Chi Minh": "Quận 1", "Hôtel Siem Reap": "Pub Street Siem Reap", "Hôtel KL près de TBS": "Bandar Tasik Selatan",
+  "Chalet Tioman": "Salang Tioman", "Hôtel Kuala Lumpur (1 nuit": "Bukit Bintang",
+};
+// mode du trajet pour rejoindre l'hôtel (étapes sans lieu propre : check-in, dépôt des sacs…)
+export const hotelMode = (ic) => (/[🚕🚐🚗🛺]/u.test(ic) ? "d" : "h"); // h : à pied si moins de 2 km, sinon en voiture

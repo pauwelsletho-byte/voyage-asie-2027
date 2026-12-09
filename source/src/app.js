@@ -835,12 +835,8 @@ function openDay(iso, dir) {
     ${travelMode() && PLAN[iso] ? "</details>" : ""}`);
   sh.dataset.day = iso; backDay = iso;
   sh.querySelectorAll(".tl.hasg").forEach((r) => (r.onclick = (e) => { if (e.target.closest("button,a,summary")) return; const d = r.querySelector("details.gitem"); if (d) d.open = !d.open; }));
-  if (travelMode() && PLAN[iso]) {
-    const prevIso = isoOf(new Date(D(iso).getTime() - 86400000));
-    const hotels = [[hotelOn(iso), true], [hotelOn(prevIso), false]].filter(([r], i, a) => r && (r.localAddr || r.place) && (i === 0 || r !== a[0][0]))
-      .map(([r, night]) => ({ title: r.title, q: r.localAddr || r.place, night }));
-    initDayMap(sh, iso, hotels, (q) => openGo(q, q, here?.id, "w"));
-  }
+  if (travelMode() && PLAN[iso]) initDayMap(sh, iso, (ref) => { const r = S.resas.find((x) => (x.title || "").toLowerCase().includes(ref.toLowerCase()));
+    return r && { title: r.title, q: r.localAddr || r.place || "" }; }, (q) => openGo(q, q, here?.id, "w"));
   sh.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => viewFile(b.dataset.f)));
   const tb = sh.querySelector("[data-travel]"); if (tb) tb.onclick = () => { try { localStorage.setItem("voyage-travel", travelMode() ? "0" : "1"); } catch {} openDay(iso); };
   sh.querySelectorAll("[data-stage]").forEach((b) => (b.onclick = () => openStage(b.dataset.stage)));
@@ -1049,9 +1045,6 @@ const ratesNote = () => S.settings.rates?.at ? `Taux du ${new Date(S.settings.ra
 const people = () => ({ p1: S.settings.people?.p1 || "Personne 1", p2: S.settings.people?.p2 || "Personne 2" });
 const me = () => { try { return localStorage.getItem("voyage-me") || "p1"; } catch { return "p1"; } };
 const setMe = (v) => { try { localStorage.setItem("voyage-me", v); } catch {} };
-// hôtel où l'on dort la nuit de `iso` (titre « (N nuits) »)
-const hotelOn = (iso) => S.resas.find((r) => { if (r.type !== "hotel" || !r.date || r.date > iso) return false;
-  const n = Number((r.title || "").match(/\((\d+) nuits?/)?.[1] || 1); return iso < isoOf(new Date(D(r.date).getTime() + n * 86400000)); });
 const travelMode = () => { try { return localStorage.getItem("voyage-travel") === "1"; } catch { return false; } };
 
 // Mode voyage : le jour en déroulé horaire, billets à un geste

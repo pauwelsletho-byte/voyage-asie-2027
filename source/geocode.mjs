@@ -3,7 +3,7 @@ import fs from "fs";
 import { execFileSync } from "child_process";
 const get = (u) => JSON.parse(execFileSync("curl", ["-s", "-m", "20", "-A", "voyage-asie-2027 (perso)", u]).toString());
 const src = process.argv[2];
-const { PLAN } = await import(src + "/plan.js");
+const { PLAN, HOTEL_ZONE } = await import(src + "/plan.js");
 const { DAYS } = await import(src + "/data.js");
 const { LL } = await import(src + "/mapdata.js");
 LL.nice = [43.66, 7.21];
@@ -23,6 +23,8 @@ async function photon(q, c) {
   return dist(p, c) < 120 ? p : null;
 }
 const days = DAYS.map((d) => d[0]);
+// quartiers d'hôtels : rattachés au premier jour où l'hôtel apparaît
+for (const [iso, lines] of Object.entries(PLAN)) lines.forEach((l) => { const z = HOTEL_ZONE[l[4]?.r]; if (z && !l[4].go) (l[4].go = [z, "w"]); });
 for (const [iso, lines] of Object.entries(PLAN)) {
   const k = days.indexOf(iso);
   const cands = [...new Set([DAYS[k]?.[1], DAYS[k - 1]?.[1], DAYS[k + 1]?.[1], iso === "2027-06-25" ? "nice" : null, iso === "2027-06-25" ? "hongkong" : null].filter(Boolean))].map((s) => LL[s]);
