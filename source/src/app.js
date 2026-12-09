@@ -849,7 +849,7 @@ function openDay(iso, dir) {
   sh.querySelectorAll("[data-dnav]").forEach((b) => (b.onclick = () => goDay(b.dataset.dnav, b.dataset.dnav > iso ? "next" : "prev")));
   const body = sh.querySelector(".sheet-body"); if (dir && !calm()) body.classList.add("turn-" + dir);
   let sx = null, sy = 0;
-  body.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  body.addEventListener("touchstart", (e) => { if (e.target.closest(".daymapwrap")) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   body.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) goDay(dx < 0 ? next : prev, dx < 0 ? "next" : "prev"); }, { passive: true });
   sh.querySelectorAll("[data-journal]").forEach((b) => (b.onclick = () => openJournal(b.dataset.journal)));

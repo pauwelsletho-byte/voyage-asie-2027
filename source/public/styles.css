@@ -686,7 +686,7 @@ details.moreinfo { margin-top: 14px; } details.moreinfo > summary { cursor: poin
 /* carte du jour (mode voyage) */
 .daymapwrap{margin:10px 0 12px;position:relative}
 .daymap{height:300px;border-radius:16px;overflow:hidden;background:#dfe7e3}
-.daymapwrap.big{position:fixed;inset:0;z-index:2000;margin:0;background:var(--bg,#fff)}
+.daymapwrap.big{position:fixed;inset:0;z-index:35;margin:0;background:var(--bg,#fff);padding-top:env(safe-area-inset-top)}
 .daymapwrap.big .daymap{height:100%;border-radius:0}
 .dmbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .daymapwrap.big .dmbar{position:absolute;left:10px;right:10px;bottom:max(14px,env(safe-area-inset-bottom));z-index:1000;margin:0}

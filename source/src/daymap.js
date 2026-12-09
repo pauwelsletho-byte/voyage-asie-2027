@@ -30,7 +30,7 @@ async function geocode(q) {
 }
 
 export const dayMapHtml = (iso) => PLAN[iso]?.some((l) => l[4]?.go) ? `<div class="daymapwrap"><div class="daymap" id="daymap"></div>
-  <div class="dmbar"><button class="chip" data-dm-me>📍 Où suis-je ?</button><button class="chip" data-dm-fit>Tout voir</button><button class="chip" data-dm-big>⤢ Agrandir</button></div></div>` : "";
+  <div class="dmbar"><button class="chip" data-dm-me>📍 Où suis-je ?</button><button class="chip" data-dm-fit>Tout voir</button><button class="chip" data-dm-big>⤢ Plein écran</button></div></div>` : "";
 
 // hotels : [{ title, q, night }] — q = adresse à placer
 export function initDayMap(root, iso, hotels, goTo) {
@@ -72,7 +72,14 @@ export function initDayMap(root, iso, hotels, goTo) {
   setTimeout(() => { map.invalidateSize(); fit(); }, 350);
   let me = null;
   root.querySelector("[data-dm-fit]").onclick = fit;
-  root.querySelector("[data-dm-big]").onclick = (e) => { const w = el.parentElement.classList.toggle("big"); e.target.textContent = w ? "✕ Réduire" : "⤢ Agrandir"; setTimeout(() => { map.invalidateSize(); fit(); }, 50); };
+  // plein écran : la carte passe sous <body>, hors de la fiche (qui peut être animée et défiler)
+  const wrap = el.parentElement, slot = document.createComment("carte");
+  root.querySelector("[data-dm-big]").onclick = (e) => {
+    const big = !wrap.classList.contains("big");
+    if (big) { wrap.replaceWith(slot); document.body.appendChild(wrap); } else slot.replaceWith(wrap);
+    wrap.classList.toggle("big", big); e.target.textContent = big ? "✕ Réduire" : "⤢ Plein écran";
+    setTimeout(() => { map.invalidateSize(); fit(); }, 50);
+  };
   root.querySelector("[data-dm-me]").onclick = (e) => {
     if (!navigator.geolocation) return;
     e.target.textContent = "📍 …";
