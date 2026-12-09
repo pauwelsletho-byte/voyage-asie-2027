@@ -433,14 +433,16 @@ function wxCard(t) {
 
 /* ---------- y aller (Organic Maps / Plans) ---------- */
 function goBtn(q, label, sid) { return `<button class="play go" data-go-q="${esc(q)}" data-go-l="${esc(label || "")}" data-go-s="${esc(sid || "")}" aria-label="Y aller"><svg viewBox="0 0 24 24">${TOOL_ICONS.pin}</svg></button>`; }
-function openGo(q, label, sid) {
+const GO_M = { w: "à pied", d: "en voiture", r: "en transports" };
+function openGo(q, label, sid, m) {
   const c = LL[sid] || LL.hongkong, e = encodeURIComponent(q);
   const ov = document.createElement("div"); ov.className = "goshow";
   ov.innerHTML = `<div class="gobox"><p class="kicker">Y aller</p><p class="golbl">${esc(label || q)}</p>
-    <a class="btn primary wide" href="om://search?cll=${c[0]},${c[1]}&query=${e}">Ouvrir dans Organic Maps</a>
+    <a class="btn primary wide" href="https://maps.apple.com/?daddr=${e}&dirflg=${m || "w"}" target="_blank" rel="noopener">Itinéraire ${GO_M[m] || "à pied"} dans Plans</a>
+    <a class="btn wide" href="om://search?cll=${c[0]},${c[1]}&query=${e}">Ouvrir dans Organic Maps</a>
     <a class="btn wide" href="https://www.google.com/maps/search/?api=1&query=${e}" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>
     <button class="btn wide" data-gx>Fermer</button>
-    <p class="muted small">Organic Maps marche sans réseau si vous avez téléchargé la carte du pays. Google Maps est bloqué en Chine sans VPN. Pas encore installée ? <a href="https://organicmaps.app/fr/" target="_blank" rel="noopener">organicmaps.app</a></p></div>`;
+    <p class="muted small">Plans part de là où vous êtes et donne le temps de trajet. Organic Maps marche sans réseau si vous avez téléchargé la carte du pays (sentiers compris). Google Maps est bloqué en Chine sans VPN. Pas encore installée ? <a href="https://organicmaps.app/fr/" target="_blank" rel="noopener">organicmaps.app</a></p></div>`;
   ov.onclick = (ev) => { if (ev.target === ov || ev.target.closest("[data-gx]")) ov.remove(); };
   document.body.appendChild(ov);
 }
@@ -1008,7 +1010,7 @@ function showList(st) {
 }
 function bindShow(el) {
   el.querySelectorAll("[data-show-loc]").forEach((b) => (b.onclick = () => showBig(b.dataset.showLoc, b.dataset.showFr, b.dataset.showLang)));
-  el.querySelectorAll("[data-go-q]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); openGo(b.dataset.goQ, b.dataset.goL, b.dataset.goS); }));
+  el.querySelectorAll("[data-go-q]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); openGo(b.dataset.goQ, b.dataset.goL, b.dataset.goS, b.dataset.goM); }));
   el.querySelectorAll("[data-say]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); speak(b.dataset.say, b.dataset.lang, b); }));
 }
 function showBig(loc, fr, lang) {
@@ -1057,7 +1059,9 @@ function dayTimeline(iso, here) {
     <div class="card timeline">${rows.map((l, i) => `<div class="tl ${nextI >= 0 && i < nextI ? "past" : ""} ${i === nextI ? "next" : ""}">
       <span class="tlt">${esc(l.t)}</span><span class="tli">${l.ic}</span>
       <span class="tlw"><b>${esc(l.what)}</b>${l.sub ? `<small>${esc(l.sub)}</small>` : ""}
-        <span class="tlb">${l.r ? (l.r.files?.length ? `<button class="chip on" data-f="${esc(l.r.files[0])}">🎫 Billet</button>` : `<button class="chip ${l.r.status === "reserve" ? "" : "todo"}" data-resa="${esc(l.r.id)}">${l.r.status === "reserve" ? "✓ Réservé" : "À réserver"}</button>`) : ""}${l.x.loc ? `<button class="chip" data-show-loc="${esc(l.x.loc[0])}" data-show-fr="${esc(l.x.loc[1])}" data-show-lang="${esc(l.x.loc[2])}">Montrer au chauffeur</button>` : ""}</span></span></div>`).join("")}</div>`;
+        <span class="tlb">${l.r ? (l.r.files?.length ? `<button class="chip on" data-f="${esc(l.r.files[0])}">🎫 Billet</button>` : `<button class="chip ${l.r.status === "reserve" ? "" : "todo"}" data-resa="${esc(l.r.id)}">${l.r.status === "reserve" ? "✓ Réservé" : "À réserver"}</button>`) : ""}${(() => { const q = l.x.go?.[0] || l.x.loc?.[0] || (l.r?.type === "hotel" && !/^Check-out|^Late/.test(l.what) ? l.r.localAddr || l.r.place : ""); if (!q) return "";
+          const m = l.x.go?.[1] || (/[🚇🚆🚄🚌]/u.test(l.ic) ? "r" : "d");
+          return `<button class="chip go" data-go-q="${esc(q)}" data-go-l="${esc(l.what)}" data-go-s="${esc(here?.id || "")}" data-go-m="${m}">🧭 Y aller</button>`; })()}${l.x.loc ? `<button class="chip" data-show-loc="${esc(l.x.loc[0])}" data-show-fr="${esc(l.x.loc[1])}" data-show-lang="${esc(l.x.loc[2])}">Montrer au chauffeur</button>` : ""}</span></span></div>`).join("")}</div>`;
 }
 const countryOn = (iso) => (stageOn(iso) || stageById[dayRow(iso)?.[1]])?.c || "fr";
 // étape où l'on se trouve, même un jour de trajet (train de nuit…) : la dernière commencée
