@@ -1,3 +1,4 @@
+import { SEED_RESAS } from "./data.js";
 // Mode voyage : déroulé heure par heure de chaque jour 
 // [heure, icône, quoi, détail, { r: morceau du titre de la réservation liée, loc: [texte local, texte français, langue] }]
 export const PLAN = {
@@ -488,3 +489,25 @@ export const HOTEL_ZONE = {
 };
 // mode du trajet pour rejoindre l'hôtel (étapes sans lieu propre : check-in, dépôt des sacs…)
 export const hotelMode = (ic) => (/[🚕🚐🚗🛺]/u.test(ic) ? "d" : "h"); // h : à pied si moins de 2 km, sinon en voiture
+
+// hôtel où l'on dort la nuit de `iso` (d'après les réservations prévues)
+const addDay = (iso, n) => new Date(Date.parse(iso + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+export function nightHotel(iso) {
+  return Object.keys(HOTEL_ZONE).find((ref) => SEED_RESAS.some(([type, title, date]) => type === "hotel" && title.toLowerCase().includes(ref.toLowerCase())
+    && date <= iso && iso < addDay(date, Number(title.match(/\((\d+) nuits?/)?.[1] || 1))));
+}
+// les arrêts de la journée dans l'ordre : départ de l'hôtel du matin, lieux du déroulé, retour à l'hôtel du soir
+export function dayStops(iso) {
+  const stops = (PLAN[iso] || []).map((l) => { const x = l[4] || {};
+    if (x.go) return { l, q: x.go[0], m: x.go[1] };
+    return HOTEL_ZONE[x.r] ? { l, ref: x.r, m: hotelMode(l[1]) } : null; }).filter(Boolean);
+  const hs = nightHotel(addDay(iso, -1)), he = nightHotel(iso);
+  if (hs && stops[0]?.ref !== hs) stops.unshift({ ref: hs, start: true });
+  if (he && stops.at(-1)?.ref !== he) stops.push({ ref: he, m: "h", end: true });
+  return stops;
+}
+// mode d'un trajet : depuis ou vers l'hôtel, à pied seulement si c'est à moins de 2 km
+export function legMode(m, km, hotelLeg) {
+  if (m === "h" || (hotelLeg && m === "w")) return km < 2 ? "w" : "d";
+  return m === "w" && km > 15 ? "d" : m;
+}

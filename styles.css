@@ -704,3 +704,5 @@ details.moreinfo { margin-top: 14px; } details.moreinfo > summary { cursor: poin
 .tl .gitem summary small{display:none}
 .tl.hasg .tlw > b::after{content:" ›";color:var(--accent)}
 .dmpin.approx span{border-style:dashed;opacity:.8}
+.leaflet-tooltip.dmleg{background:#fff;border:none;border-radius:10px;padding:1px 6px;font:600 11px system-ui;color:#123;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.leaflet-tooltip.dmleg::before{display:none}

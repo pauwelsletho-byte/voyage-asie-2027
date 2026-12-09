@@ -2,9 +2,9 @@
 import L from "leaflet";
 import GEO from "./geo.json";
 import ROUTES from "./routes.json";
-import { PLAN, HOTEL_ZONE, hotelMode } from "./plan.js";
+import { PLAN, HOTEL_ZONE, dayStops, legMode } from "./plan.js";
 
-const MODE = { w: ["🚶", "#10876A", "6 7"], d: ["🚗", "#2F6FD6", null], t: ["🚆", "#8A8F98", "2 8"] };
+const MODE = { w: ["🚶", "#10876A", "6 7", "à pied"], d: ["🚕", "#2F6FD6", null, "taxi"], t: ["🚆", "#8A8F98", "2 8", ""] };
 
 // décodage des polylignes OSRM (précision 5)
 function decode(s) {
@@ -29,7 +29,7 @@ async function geocode(q) {
   } catch { return undefined; }
 }
 
-export const dayMapHtml = (iso) => PLAN[iso]?.some((l) => l[4]?.go) ? `<div class="daymapwrap"><div class="daymap" id="daymap"></div>
+export const dayMapHtml = (iso) => dayStops(iso).length > 1 ? `<div class="daymapwrap"><div class="daymap" id="daymap"></div>
   <div class="dmbar"><button class="chip" data-dm-me>📍 Où suis-je ?</button><button class="chip" data-dm-fit>Tout voir</button><button class="chip" data-dm-big>⤢ Plein écran</button></div></div>` : "";
 
 const km = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180)) * 111;
@@ -53,32 +53,34 @@ export async function initDayMap(root, iso, hotelOf, goTo) {
   const group = L.featureGroup().addTo(map);
   const fit = () => { if (group.getLayers().length) map.fitBounds(group.getBounds(), { padding: [28, 28], maxZoom: 16 }); };
   map.setView([20, 105], 5);
-  // chaque étape qui a un lieu : lieu du déroulé, ou hôtel (adresse saisie, sinon quartier visé)
-  const pts = (await Promise.all(PLAN[iso].map(async (l, i) => {
-    const x = l[4] || {};
-    if (x.go && GEO[x.go[0]]) return { l, i, p: GEO[x.go[0]], m: x.go[1], k: x.go[0] };
-    const z = HOTEL_ZONE[x.r]; if (!z) return null;
-    const h = hotelOf(x.r), p = (h?.q && await geocode(h.q)) || GEO[z];
-    return p && { l, i, p, m: hotelMode(l[1]), k: "hotel:" + x.r, hotel: h?.title || x.r, approx: !(h?.q && p !== GEO[z]) };
+  // arrêts du jour : hôtel du matin, lieux du déroulé, hôtel du soir (adresse saisie, sinon quartier visé)
+  const pts = (await Promise.all(dayStops(iso).map(async (st) => {
+    if (st.q) return GEO[st.q] && { ...st, p: GEO[st.q], k: st.q };
+    const z = GEO[HOTEL_ZONE[st.ref]], h = hotelOf(st.ref), g = h?.q ? await geocode(h.q) : null;
+    return (g || z) && { ...st, p: g || z, k: "hotel:" + st.ref, hotel: h?.title || st.ref, approx: !g, addr: h?.q };
   }))).filter(Boolean);
-  // trajets entre lieux successifs
+  // trajets entre arrêts successifs, avec le moyen et la durée écrits dessus
   for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1].p, b = pts[i].p, d = km(a, b); let m = pts[i].m;
+    const A = pts[i - 1], B = pts[i], a = A.p, b = B.p, d = km(a, b);
     if (d < 0.05) continue;
-    if (m === "h") m = d < 2 ? "w" : "d";
-    if (m === "w" && d > 15) m = "d";
-    const r = m === "t" ? null : await route(a, b, m), [ic, col, dash] = MODE[m] || MODE.d;
-    const info = r ? `${ic} ${r[1] >= 60 ? Math.floor(r[1] / 60) + " h " + String(r[1] % 60).padStart(2, "0") : r[1] + " min"} · ${r[2]} km` : `${ic} ${pts[i].l[2]}`;
-    L.polyline(r ? decode(r[0]) : [a, b], { color: col, weight: 4, opacity: .85, dashArray: m === "t" || !r ? MODE.t[2] : dash }).bindPopup(`<b>${info}</b><br>→ ${pts[i].l[2]}`).addTo(group);
+    const m = legMode(B.m || "h", d, !!(A.hotel || B.hotel));
+    let r = m === "t" ? null : await route(a, b, m);
+    if (r && r[2] < d * 0.5) r = null; // pas de route (île, sentier inconnu) : trait droit
+    const [ic, col, dash, word] = MODE[m] || MODE.d;
+    const dur = r ? (r[1] >= 60 ? Math.floor(r[1] / 60) + " h " + String(r[1] % 60).padStart(2, "0") : r[1] + " min") : "";
+    const to = B.end ? "retour à l'hôtel" : B.l ? B.l[2] : "";
+    const line = L.polyline(r ? decode(r[0]) : [a, b], { color: col, weight: 4, opacity: .85, dashArray: r ? dash : MODE.t[2] })
+      .bindPopup(`<b>${ic} ${word ? word[0].toUpperCase() + word.slice(1) : ""}${dur ? " · " + dur : ""}${r ? " · " + r[2] + " km" : ""}</b><br>→ ${to}`).addTo(group);
+    if (dur) line.bindTooltip(`${ic} ${dur}`, { permanent: true, direction: "center", className: "dmleg" });
   }
   // lieux numérotés dans l'ordre de la journée (même lieu : un seul point)
   const seen = new Map(); let n = 0;
   const goLink = (q) => `<button class="chip dmgo" data-dmgo="${q.replace(/"/g, "&quot;")}">🧭 Y aller</button>`;
-  pts.forEach(({ l, p, k, hotel, approx }) => {
-    const row = `<div class="dmrow"><b>${l[0]}</b> ${l[1]} ${l[2]}</div>`;
+  pts.forEach(({ l, p, k, hotel, approx, addr, start, end }) => {
+    const row = l ? `<div class="dmrow"><b>${l[0]}</b> ${l[1]} ${l[2]}</div>` : `<div class="dmrow">${start ? "Départ de la journée" : "Retour le soir"}</div>`;
     if (seen.has(k)) { const s = seen.get(k); s.rows.push(row); s.marker.setPopupContent(s.head + s.rows.join("") + s.go); return; }
     const head = hotel ? `<div class="dmrow"><b>🛏 ${hotel}</b>${approx ? "<br><small>Emplacement approximatif : ajoutez l'adresse dans la réservation</small>" : ""}</div>` : "";
-    const go = hotel && approx ? "" : goLink(hotel ? (hotelOf(l[4].r)?.q || k) : k);
+    const go = hotel && approx ? "" : goLink(hotel ? addr : k);
     const marker = L.marker(p, { icon: L.divIcon({ className: "dmpin" + (hotel ? " hotel" + (approx ? " approx" : "") : ""), html: `<span>${hotel ? "🛏" : l[1]}</span>${hotel ? "" : `<i>${++n}</i>`}`, iconSize: [34, 34], iconAnchor: [17, 17] }) })
       .bindPopup(head + row + go).addTo(group);
     seen.set(k, { marker, rows: [row], head, go });
