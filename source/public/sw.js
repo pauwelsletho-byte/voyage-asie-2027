@@ -2,7 +2,7 @@
 // Avec du réseau : toujours la dernière version (réseau d'abord) ; sans réseau : la copie gardée.
 const VERSION = "__VERSION__";
 const CACHE = "asie2027-" + VERSION;
-const SHELL = ["./", "./index.html", "./app.js", "./styles.css", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./pdfjs/pdf.min.js", "./pdfjs/pdf.worker.min.js"];
+const SHELL = ["./", "./index.html", "./app.js", "./styles.css", "./leaflet.css", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./pdfjs/pdf.min.js", "./pdfjs/pdf.worker.min.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => fetch(new Request(u, { cache: "reload" })).then((r) => r.ok && c.put(u === "./" ? "./index.html" : u, r))))).then(() => self.skipWaiting()));
@@ -12,6 +12,11 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   const req = e.request;
+  // tuiles de carte : gardées sur le téléphone dès qu'on les a vues une fois (cache séparé, gardé entre versions)
+  if (req.url.startsWith("https://tile.openstreetmap.org/")) {
+    e.respondWith(caches.open("tuiles-osm").then(async (c) => (await c.match(req)) || fetch(req).then((r) => { if (r.ok || r.type === "opaque") c.put(req, r.clone()); return r; }).catch(() => new Response("", { status: 504 }))));
+    return;
+  }
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin || req.url.endsWith(".ics")) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);

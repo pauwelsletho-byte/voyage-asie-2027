@@ -1,5 +1,6 @@
 import { TRIP, COUNTRIES, STAGES, DAYS, SEED_RESAS, CHECKLIST } from "./data.js";
 import { PLAN } from "./plan.js";
+import { dayMapHtml, initDayMap } from "./daymap.js";
 import { STAYS, STAY_SITES, STAY_PRICE, ACT_EST, staySites } from "./stays.js";
 import { initStore, store, isDemo } from "./store.js";
 import { landscape, MOTIFS, TOOL_ICONS } from "./decor.js";
@@ -833,6 +834,12 @@ function openDay(iso, dir) {
     ${st && guideOnDay(iso).length ? `<button class="btn wide" data-stage="${st.id}">Tout le programme de l'étape ›</button>` : ""}
     ${travelMode() && PLAN[iso] ? "</details>" : ""}`);
   sh.dataset.day = iso; backDay = iso;
+  if (travelMode() && PLAN[iso]) {
+    const prevIso = isoOf(new Date(D(iso).getTime() - 86400000));
+    const hotels = [[hotelOn(iso), true], [hotelOn(prevIso), false]].filter(([r], i, a) => r && (r.localAddr || r.place) && (i === 0 || r !== a[0][0]))
+      .map(([r, night]) => ({ title: r.title, q: r.localAddr || r.place, night }));
+    initDayMap(sh, iso, hotels, (q) => openGo(q, q, here?.id, "w"));
+  }
   sh.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => viewFile(b.dataset.f)));
   const tb = sh.querySelector("[data-travel]"); if (tb) tb.onclick = () => { try { localStorage.setItem("voyage-travel", travelMode() ? "0" : "1"); } catch {} openDay(iso); };
   sh.querySelectorAll("[data-stage]").forEach((b) => (b.onclick = () => openStage(b.dataset.stage)));
@@ -1041,6 +1048,9 @@ const ratesNote = () => S.settings.rates?.at ? `Taux du ${new Date(S.settings.ra
 const people = () => ({ p1: S.settings.people?.p1 || "Personne 1", p2: S.settings.people?.p2 || "Personne 2" });
 const me = () => { try { return localStorage.getItem("voyage-me") || "p1"; } catch { return "p1"; } };
 const setMe = (v) => { try { localStorage.setItem("voyage-me", v); } catch {} };
+// hôtel où l'on dort la nuit de `iso` (titre « (N nuits) »)
+const hotelOn = (iso) => S.resas.find((r) => { if (r.type !== "hotel" || !r.date || r.date > iso) return false;
+  const n = Number((r.title || "").match(/\((\d+) nuits?/)?.[1] || 1); return iso < isoOf(new Date(D(r.date).getTime() + n * 86400000)); });
 const travelMode = () => { try { return localStorage.getItem("voyage-travel") === "1"; } catch { return false; } };
 
 // Mode voyage : le jour en déroulé horaire, billets à un geste
@@ -1056,11 +1066,12 @@ function dayTimeline(iso, here) {
   return `${now != null && nextI >= 0 ? `<div class="tlnext"><small>Prochain</small><b>${esc(rows[nextI].t)} · ${esc(rows[nextI].what)}</b><small>dans ${fmtLeft(hm(rows[nextI].t) - now)}</small></div>` : ""}
     <p class="tlnight">🛏 Nuit : ${esc(dayRow(iso)?.[4] || "")}</p>
     ${tix.length ? `<div class="tltix"><small>Billets du jour</small>${tix.map((r) => `<button class="chip" data-f="${esc(r.files[0])}">🎫 ${esc(r.title)}</button>`).join("")}</div>` : ""}
+    ${dayMapHtml(iso)}
     <div class="card timeline">${rows.map((l, i) => `<div class="tl ${nextI >= 0 && i < nextI ? "past" : ""} ${i === nextI ? "next" : ""}">
       <span class="tlt">${esc(l.t)}</span><span class="tli">${l.ic}</span>
       <span class="tlw"><b>${esc(l.what)}</b>${l.sub ? `<small>${esc(l.sub)}</small>` : ""}
         <span class="tlb">${l.r ? (l.r.files?.length ? `<button class="chip on" data-f="${esc(l.r.files[0])}">🎫 Billet</button>` : `<button class="chip ${l.r.status === "reserve" ? "" : "todo"}" data-resa="${esc(l.r.id)}">${l.r.status === "reserve" ? "✓ Réservé" : "À réserver"}</button>`) : ""}${(() => { const q = l.x.go?.[0] || l.x.loc?.[0] || (l.r?.type === "hotel" && !/^Check-out|^Late/.test(l.what) ? l.r.localAddr || l.r.place : ""); if (!q) return "";
-          const m = l.x.go?.[1] || (/[🚇🚆🚄🚌]/u.test(l.ic) ? "r" : "d");
+          const m = { t: "r" }[l.x.go?.[1]] || l.x.go?.[1] || (/[🚇🚆🚄🚌]/u.test(l.ic) ? "r" : "d");
           return `<button class="chip go" data-go-q="${esc(q)}" data-go-l="${esc(l.what)}" data-go-s="${esc(here?.id || "")}" data-go-m="${m}">🧭 Y aller</button>`; })()}${l.x.loc ? `<button class="chip" data-show-loc="${esc(l.x.loc[0])}" data-show-fr="${esc(l.x.loc[1])}" data-show-lang="${esc(l.x.loc[2])}">Montrer au chauffeur</button>` : ""}</span></span></div>`).join("")}</div>`;
 }
 const countryOn = (iso) => (stageOn(iso) || stageById[dayRow(iso)?.[1]])?.c || "fr";
