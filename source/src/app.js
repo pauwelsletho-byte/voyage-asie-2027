@@ -819,6 +819,7 @@ function openDay(iso, dir) {
     ${leg ? `<div class="legstrip" style="--c:${COUNTRIES[(stageById[leg[1]] || here || {}).c || "fr"].color}"><b>${esc(nm(leg[0]))}</b><span class="legline"><span class="legveh">${VEH[leg[2]] || "🚄"}</span></span><b>${esc(nm(leg[1]))}</b><small>≈ ${legKm(leg).toLocaleString("fr-FR")} km${leg[4] ? " · de nuit" : ""}${leg[5] ? `<br>⏱ ${esc(leg[5])}` : ""}</small></div>` : ""}`;
   const sh = openSheet(`<div class="sheet-head"><div class="daynav">${prev ? `<button class="x" data-dnav="${prev}" aria-label="Jour précédent">‹</button>` : ""}<h2>${esc(fmtLong(iso))}</h2>${next ? `<button class="x" data-dnav="${next}" aria-label="Jour suivant">›</button>` : ""}</div><button class="x" data-close aria-label="Fermer">✕</button></div>
     ${top}
+    ${PLAN[iso] ? `<button class="btn wide travelbtn${travelMode() ? " on" : ""}" data-travel>${travelMode() ? "📋 Revenir à la préparation" : "🧭 Passer en mode voyage"}</button>` : ""}
     ${travelMode() && PLAN[iso] ? dayTimeline(iso, here) + `<details class="moreinfo"><summary>Toutes les infos du jour : guide, logement, réservations</summary>` : ""}
     ${dayBlock(iso)}
     ${(() => { const g = guideOnDay(iso); return g.length ? `<h2 class="sect">Au programme</h2><div class="card guide">${g.map(([sid, it]) => guideItem(stageById[sid], it, false)).join("")}</div>` : ""; })()}
@@ -827,6 +828,7 @@ function openDay(iso, dir) {
     ${st && guideOnDay(iso).length ? `<button class="btn wide" data-stage="${st.id}">Tout le programme de l'étape ›</button>` : ""}
     ${travelMode() && PLAN[iso] ? "</details>" : ""}`);
   sh.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => viewFile(b.dataset.f)));
+  const tb = sh.querySelector("[data-travel]"); if (tb) tb.onclick = () => { try { localStorage.setItem("voyage-travel", travelMode() ? "0" : "1"); } catch {} openDay(iso); };
   sh.querySelectorAll("[data-stage]").forEach((b) => (b.onclick = () => openStage(b.dataset.stage)));
   const goDay = (to, d) => { if (!to) return;
     const lg = LEGS.find((l) => l[3] === (d === "next" ? to : iso)), cst = whereOn(to) || st;
@@ -1465,7 +1467,6 @@ function viewSettings() {
       <label>Prénom 2<input name="p2" value="${esc(S.settings.people?.p2 || "")}" placeholder="Personne 2"></label></div>
     <label>Sur ce téléphone, je suis<select name="me"><option value="p1" ${me() === "p1" ? "selected" : ""}>${esc(P.p1)}</option><option value="p2" ${me() === "p2" ? "selected" : ""}>${esc(P.p2)}</option></select></label>
     <label>Apparence (sur ce téléphone)<select name="theme"><option value="light" ${getTheme() === "light" ? "selected" : ""}>Clair</option><option value="dark" ${getTheme() === "dark" ? "selected" : ""}>Sombre</option><option value="auto" ${getTheme() === "auto" ? "selected" : ""}>Comme l'iPhone</option></select></label>
-    <label>Page du jour (sur ce téléphone)<select name="travel"><option value="0" ${travelMode() ? "" : "selected"}>Préparation : toutes les infos</option><option value="1" ${travelMode() ? "selected" : ""}>Mode voyage : déroulé heure par heure</option></select></label>
     <label>Budget total du voyage pour deux, vols et logements compris (€)<input name="budget" inputmode="numeric" value="${esc(budget)}"></label>
     <button class="btn primary">Enregistrer</button></form>
     <div class="card"><p class="muted small">Connecté : ${esc(S.user?.email || "")} · version ${typeof __BUILD__ !== "undefined" ? __BUILD__ : "dev"}</p>${isDemo() ? "" : `<button class="btn danger sm" id="logout">Se déconnecter</button>`}</div>`;
@@ -1485,7 +1486,7 @@ function bindExtras(v) {
   if (sf) sf.onsubmit = (e) => { e.preventDefault(); const f = sf.elements;
     store().put("settings", "people", { p1: f.p1.value.trim(), p2: f.p2.value.trim() });
     store().put("settings", "budget", { total: Number(f.budget.value) || 10000 }); setMe(f.me.value);
-    try { localStorage.setItem("voyage-theme", f.theme.value); localStorage.setItem("voyage-travel", f.travel.value); } catch {} applyTheme(f.theme.value); render(); };
+    try { localStorage.setItem("voyage-theme", f.theme.value); } catch {} applyTheme(f.theme.value); render(); };
   const lo = $("#logout", v); if (lo) lo.onclick = () => confirmIn(lo, () => store().signOut());
 }
 

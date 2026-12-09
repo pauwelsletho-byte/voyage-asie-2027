@@ -681,3 +681,5 @@ details.cdet[open] > summary .cbar { border-bottom-color: transparent; }
 .tl.next { background: color-mix(in srgb, var(--accent) 10%, transparent); margin: 0 -14px; padding-left: 14px; padding-right: 14px; border-radius: 12px; }
 .tl.next .tlt { color: var(--accent); }
 details.moreinfo { margin-top: 14px; } details.moreinfo > summary { cursor: pointer; font-weight: 600; color: var(--accent); padding: 12px 4px; }
+.travelbtn{font-size:1.05rem;padding:14px;margin:10px 0;background:var(--accent,#2a7);color:#fff;font-weight:700}
+.travelbtn.on{background:transparent;color:inherit;border:1px solid currentColor;font-weight:600}
