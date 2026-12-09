@@ -569,6 +569,33 @@ TRIGGER:PT9H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:pay-seed-03-hotel-hong-kong-2-nuits-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270616
+DTEND;VALUE=DATE:20270617
+SUMMARY:💳 Paiement : Hôtel Hong Kong (3 nuits)
+DESCRIPTION:Paiement prévu ce jour-là. Prévoir l'argent sur le compte.\n
+ \nDétails et liens dans l'appli : https://pauwelsletho-byte.github.io/v
+ oyage-asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💳 Paiement : Hôtel Hong Kong (3 nuits)
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💳 Paiement : Hôtel Hong Kong (3 nuits)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💳 Paiement : Hôtel Hong Kong (3 nuits)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:cancel-seed-05-hotel-zhangjiajie-ville-1-nuit-@asie2027
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20270625
@@ -600,6 +627,28 @@ TRIGGER:PT9H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:onsite-seed-05-hotel-zhangjiajie-ville-1-nuit-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270629
+DTEND;VALUE=DATE:20270630
+SUMMARY:💵 À payer sur place : Hôtel California Zhangjiajie (1 nuit)
+DESCRIPTION:Paiement à l'arrivée. Prévoir la carte ou du liquide.\n\nDét
+ ails et liens dans l'appli : https://pauwelsletho-byte.github.io/voyage
+ -asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💵 À payer sur place : Hôtel California Zhangjiajie (1 nuit)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💵 À payer sur place : Hôtel California Zhangjiajie (1 nuit)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:cancel-seed-07-guesthouse-wulingyuan-2-nuits-@asie2027
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20270629
@@ -627,6 +676,37 @@ BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Tongfu Inn\,(entr
  ée porte Ouest) Yangjiajie (2 nuits)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pay-seed-07-guesthouse-wulingyuan-2-nuits-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270629
+DTEND;VALUE=DATE:20270630
+SUMMARY:💳 Paiement : Tongfu Inn\,(entrée porte Ouest) Yangjiajie (2 nui
+ ts)
+DESCRIPTION:Paiement prévu ce jour-là (43). Prévoir l'argent sur le comp
+ te.\n\nDétails et liens dans l'appli : https://pauwelsletho-byte.github
+ .io/voyage-asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💳 Paiement : Tongfu Inn\,(entrée porte Ouest) Yangjiajie (2
+  nuits)
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💳 Paiement : Tongfu Inn\,(entrée porte Ouest) Yangjiajie (2
+  nuits)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💳 Paiement : Tongfu Inn\,(entrée porte Ouest) Yangjiajie (2
+  nuits)
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT
@@ -720,6 +800,28 @@ BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Halfway Guesthous
  e (1 nuit)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:onsite-seed-15-halfway-guesthouse-1-nuit-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270707
+DTEND;VALUE=DATE:20270708
+SUMMARY:💵 À payer sur place : Halfway Guesthouse (1 nuit)
+DESCRIPTION:Paiement à l'arrivée (55 €). Prévoir la carte ou du liquide.
+ \n\nDétails et liens dans l'appli : https://pauwelsletho-byte.github.io
+ /voyage-asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💵 À payer sur place : Halfway Guesthouse (1 nuit)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💵 À payer sur place : Halfway Guesthouse (1 nuit)
 TRIGGER:PT9H
 END:VALARM
 END:VEVENT
