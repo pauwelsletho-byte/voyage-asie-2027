@@ -698,3 +698,8 @@ details.moreinfo { margin-top: 14px; } details.moreinfo > summary { cursor: poin
 .dmrow{font-size:13px;margin:2px 0}
 .dmgo{margin-top:6px}
 .leaflet-container{font:inherit}
+.tl.hasg{cursor:pointer}
+.tl .gitem{margin-top:8px}
+.tl .gitem summary b{font-weight:600;font-size:.9em}
+.tl .gitem summary small{display:none}
+.tl.hasg .tlw > b::after{content:" ›";color:var(--accent)}

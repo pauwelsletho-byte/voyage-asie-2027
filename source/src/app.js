@@ -237,7 +237,7 @@ function resaCard(r) {
   return `<button class="card resa ${r.status}" data-resa="${esc(r.id)}">
     <span class="rico t-${r.type}">${icon(r.type)}</span>
     <span class="rmain"><strong>${esc(r.title)}</strong>
-      <small>${esc(fmt(r.date))}${r.time ? " · " + esc(r.time) : ""}${r.ref ? " · n° " + esc(r.ref) : ""}${r.paid ? " · payé " + esc(money(r.paid)) : r.price ? " · " + esc(r.price) : ""}</small>${bk && r.status !== "reserve" ? `<small class="bk ${bk.from <= todayIso() ? "now" : ""}">${bk.from <= todayIso() ? "À faire maintenant" : "À réserver : " + esc(bk.when)}${bk.sites.length ? " · " + esc(bk.sites.slice(0, 3).map((x) => x[0]).join(", ")) : ""}</small>` : ""}${(r.cancelBy && r.cancelBy >= todayIso()) || (r.payOn && r.payOn >= todayIso() && !r.paid) ? `<small class="dlline">${r.cancelBy && r.cancelBy >= todayIso() ? `⏳ Annulable jusqu'au ${esc(fmt(r.cancelBy))}` : ""}${r.cancelBy && r.cancelBy >= todayIso() && r.payOn && r.payOn >= todayIso() && !r.paid ? " · " : ""}${r.payOn && r.payOn >= todayIso() && !r.paid ? `💳 Paiement le ${esc(fmt(r.payOn))}` : ""}</small>` : ""}${r.payOnSite && !r.paid ? `<small class="dlline">💵 À payer sur place</small>` : ""}</span>
+      <small>${esc(fmt(r.date))}${r.time ? " · " + esc(r.time) : ""}${r.ref ? " · n° " + esc(r.ref) : ""}${isPaid(r) ? " · payé " + esc(money(r.paid)) : r.payOnSite && r.paid ? " · " + esc(money(r.paid)) + " sur place" : r.price ? " · " + esc(r.price) : ""}</small>${bk && r.status !== "reserve" ? `<small class="bk ${bk.from <= todayIso() ? "now" : ""}">${bk.from <= todayIso() ? "À faire maintenant" : "À réserver : " + esc(bk.when)}${bk.sites.length ? " · " + esc(bk.sites.slice(0, 3).map((x) => x[0]).join(", ")) : ""}</small>` : ""}${(r.cancelBy && r.cancelBy >= todayIso()) || (r.payOn && r.payOn >= todayIso() && !r.paid) ? `<small class="dlline">${r.cancelBy && r.cancelBy >= todayIso() ? `⏳ Annulable jusqu'au ${esc(fmt(r.cancelBy))}` : ""}${r.cancelBy && r.cancelBy >= todayIso() && r.payOn && r.payOn >= todayIso() && !r.paid ? " · " : ""}${r.payOn && r.payOn >= todayIso() && !r.paid ? `💳 Paiement le ${esc(fmt(r.payOn))}` : ""}</small>` : ""}${r.payOnSite && !r.paid ? `<small class="dlline">💵 À payer sur place</small>` : ""}</span>
     <span class="rside"><span class="badge ${r.status}">${STATUS[r.status] || "—"}</span>${nf ? `<span class="clip">${nf} ${nf > 1 ? "fichiers" : "fichier"}</span>` : ""}</span>
   </button>`;
 }
@@ -374,7 +374,7 @@ function deadlines(t, days = 14) {
   const inN = (d) => { const n = daysBetween(t, d); return n === 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`; };
   S.resas.forEach((r) => {
     if (r.cancelBy && r.cancelBy >= t && r.cancelBy <= lim) out.push({ d: r.cancelBy, r, icon: "⏳", title: `Annulation gratuite jusqu'au ${fmt(r.cancelBy)} (${inN(r.cancelBy)})`, text: r.title });
-    if (r.payOnSite && !r.paid && r.date && r.date >= t && r.date <= isoOf(new Date(D(t).getTime() + 2 * 86400000))) out.push({ d: r.date, r, icon: "💵", title: `À payer sur place ${inN(r.date)}`, text: r.title + (r.price ? " · " + r.price : "") + " · prévoir la carte ou du liquide" });
+    if (r.payOnSite && !isPaid(r) && r.date && r.date >= t && r.date <= isoOf(new Date(D(t).getTime() + 2 * 86400000))) out.push({ d: r.date, r, icon: "💵", title: `À payer sur place ${inN(r.date)}`, text: r.title + (r.price ? " · " + r.price : "") + " · prévoir la carte ou du liquide" });
     if (r.payOn && r.payOn >= t && r.payOn <= lim) out.push({ d: r.payOn, r, icon: "💳", title: `Paiement le ${fmt(r.payOn)} (${inN(r.payOn)})`, text: r.title + (r.price ? " · " + r.price : "") });
   });
   return out.sort((a, b) => a.d.localeCompare(b.d));
@@ -828,12 +828,13 @@ function openDay(iso, dir) {
     ${PLAN[iso] ? `<button class="btn wide travelbtn${travelMode() ? " on" : ""}" data-travel>${travelMode() ? "📋 Revenir à la préparation" : "🧭 Passer en mode voyage"}</button>` : ""}
     ${travelMode() && PLAN[iso] ? dayTimeline(iso, here) + `<details class="moreinfo"><summary>Toutes les infos du jour : guide, logement, réservations</summary>` : ""}
     ${dayBlock(iso)}
-    ${(() => { const g = guideOnDay(iso); return g.length ? `<h2 class="sect">Au programme</h2><div class="card guide">${g.map(([sid, it]) => guideItem(stageById[sid], it, false)).join("")}</div>` : ""; })()}
+    ${(() => { const g = travelMode() && PLAN[iso] ? [] : guideOnDay(iso); return g.length ? `<h2 class="sect">Au programme</h2><div class="card guide">${g.map(([sid, it]) => guideItem(stageById[sid], it, false)).join("")}</div>` : ""; })()}
     ${resasOn(iso).map(resaCard).join("")}
     ${stageBlock(st, iso, { noGuide: guideOnDay(iso).length > 0 })}
     ${st && guideOnDay(iso).length ? `<button class="btn wide" data-stage="${st.id}">Tout le programme de l'étape ›</button>` : ""}
     ${travelMode() && PLAN[iso] ? "</details>" : ""}`);
   sh.dataset.day = iso; backDay = iso;
+  sh.querySelectorAll(".tl.hasg").forEach((r) => (r.onclick = (e) => { if (e.target.closest("button,a,summary")) return; const d = r.querySelector("details.gitem"); if (d) d.open = !d.open; }));
   if (travelMode() && PLAN[iso]) {
     const prevIso = isoOf(new Date(D(iso).getTime() - 86400000));
     const hotels = [[hotelOn(iso), true], [hotelOn(prevIso), false]].filter(([r], i, a) => r && (r.localAddr || r.place) && (i === 0 || r !== a[0][0]))
@@ -953,7 +954,7 @@ function openResa(r) {
     } catch (err) { box.innerHTML = `<p class="muted small">Lecture du PDF impossible (${esc(err.message)}).</p>`; }
   }
   const collect = () => { const f = $("#rf", sh).elements; return { type: f.type.value, title: f.title.value.trim(), status: f.status.value, date: f.date.value, time: f.time.value, ref: f.ref.value.trim(), price: f.price.value.trim(), paid: parseFloat(String(f.paid.value).replace(",", ".").replace(/[^\d.]/g, "")) || null, paidBy: f.paidBy.value, place: f.place.value.trim(), localAddr: f.localAddr.value.trim(), notes: f.notes.value.trim(), cancelBy: f.cancelBy.value, payOnSite: f.payOnSite.checked, payOn: f.payOnSite.checked ? "" : f.payOn.value }; };
-  $("#rf", sh).elements.payOnSite.onchange = (e) => { const p = $("#rf", sh).elements.payOn; p.disabled = e.target.checked; if (e.target.checked) p.value = ""; };
+  $("#rf", sh).elements.payOnSite.onchange = (e) => { const f = $("#rf", sh).elements, p = f.payOn; p.disabled = e.target.checked; if (e.target.checked) { p.value = ""; f.paidBy.value = ""; } };
   const ga = $("#goaddr", sh); if (ga) ga.onclick = () => openGo(r.localAddr || r.place, r.title, (stageOn(r.date) || {}).id);
   const sa = $("#showaddr", sh); if (sa) sa.onclick = () => showBig($("#rf", sh).elements.localAddr.value, $("#rf", sh).elements.title.value);
   $("#rf", sh).onsubmit = async (e) => { e.preventDefault(); const c = collect(); store().put("resas", r.id, { ...c, files, by: S.user?.email || "" }); closeSheet();
@@ -1061,18 +1062,35 @@ function dayTimeline(iso, here) {
   const now = iso === todayIso() ? hourIn(TZ[here?.c] || "Europe/Paris") : null;
   const rows = lines.map(([t, ic, what, sub, x = {}]) => { const r = find(x.r); return { t: r?.date === iso && r.time ? r.time : t, ic, what, sub, x, r }; });
   const nextI = now == null ? -1 : rows.findIndex((l) => hm(l.t) >= now);
+  const { prog, rest } = progMatch(iso, rows);
   const tix = [...new Set([...resasOn(iso), ...rows.map((l) => l.r).filter(Boolean)])].filter((r) => r.files?.length);
   const fmtLeft = (h) => (h >= 1 ? `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, "0")}` : `${Math.round(h * 60)} min`);
   return `${now != null && nextI >= 0 ? `<div class="tlnext"><small>Prochain</small><b>${esc(rows[nextI].t)} · ${esc(rows[nextI].what)}</b><small>dans ${fmtLeft(hm(rows[nextI].t) - now)}</small></div>` : ""}
     <p class="tlnight">🛏 Nuit : ${esc(dayRow(iso)?.[4] || "")}</p>
     ${tix.length ? `<div class="tltix"><small>Billets du jour</small>${tix.map((r) => `<button class="chip" data-f="${esc(r.files[0])}">🎫 ${esc(r.title)}</button>`).join("")}</div>` : ""}
     ${dayMapHtml(iso)}
-    <div class="card timeline">${rows.map((l, i) => `<div class="tl ${nextI >= 0 && i < nextI ? "past" : ""} ${i === nextI ? "next" : ""}">
+    <div class="card timeline">${rows.map((l, i) => `<div class="tl ${nextI >= 0 && i < nextI ? "past" : ""} ${i === nextI ? "next" : ""} ${prog[i].length ? "hasg" : ""}">
       <span class="tlt">${esc(l.t)}</span><span class="tli">${l.ic}</span>
       <span class="tlw"><b>${esc(l.what)}</b>${l.sub ? `<small>${esc(l.sub)}</small>` : ""}
         <span class="tlb">${l.r ? (l.r.files?.length ? `<button class="chip on" data-f="${esc(l.r.files[0])}">🎫 Billet</button>` : `<button class="chip ${l.r.status === "reserve" ? "" : "todo"}" data-resa="${esc(l.r.id)}">${l.r.status === "reserve" ? "✓ Réservé" : "À réserver"}</button>`) : ""}${(() => { const q = l.x.go?.[0] || l.x.loc?.[0] || (l.r?.type === "hotel" && !/^Check-out|^Late/.test(l.what) ? l.r.localAddr || l.r.place : ""); if (!q) return "";
           const m = { t: "r" }[l.x.go?.[1]] || l.x.go?.[1] || (/[🚇🚆🚄🚌]/u.test(l.ic) ? "r" : "d");
-          return `<button class="chip go" data-go-q="${esc(q)}" data-go-l="${esc(l.what)}" data-go-s="${esc(here?.id || "")}" data-go-m="${m}">🧭 Y aller</button>`; })()}${l.x.loc ? `<button class="chip" data-show-loc="${esc(l.x.loc[0])}" data-show-fr="${esc(l.x.loc[1])}" data-show-lang="${esc(l.x.loc[2])}">Montrer au chauffeur</button>` : ""}</span></span></div>`).join("")}</div>`;
+          return `<button class="chip go" data-go-q="${esc(q)}" data-go-l="${esc(l.what)}" data-go-s="${esc(here?.id || "")}" data-go-m="${m}">🧭 Y aller</button>`; })()}${l.x.loc ? `<button class="chip" data-show-loc="${esc(l.x.loc[0])}" data-show-fr="${esc(l.x.loc[1])}" data-show-lang="${esc(l.x.loc[2])}">Montrer au chauffeur</button>` : ""}</span>${prog[i].map(([sid, it]) => guideItem(stageById[sid], it, false)).join("")}</span></div>`).join("")}</div>
+    ${rest.length ? `<h2 class="sect">Aussi au programme</h2><div class="card guide">${rest.map(([sid, it]) => guideItem(stageById[sid], it, false)).join("")}</div>` : ""}`;
+}
+// rattache chaque fiche du programme du jour à l'étape du déroulé qui en parle le plus
+const WSTOP = new Set(["puis", "dans", "avec", "sous", "retour", "option", "matin", "soir", "petit", "vers", "les", "des", "une", "sur", "aux", "par", "est", "pour", "jour", "depuis"]);
+const words = (t) => new Set(String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !WSTOP.has(w)));
+function progMatch(iso, rows) {
+  const prog = rows.map(() => []), rest = [];
+  guideOnDay(iso).forEach((g) => {
+    const [, [, name, loc]] = g, gw = words(name), locs = String(loc || "").split(" · ");
+    let best = -1, bs = 0;
+    rows.forEach((l, i) => { const q = l.x.go?.[0] || "";
+      const sc = [...words(l.what + " " + l.sub)].filter((w) => gw.has(w)).length + (q && locs.some((x) => x && q.includes(x)) ? 1 : 0) + (l.what.includes(name) ? 3 : 0);
+      if (sc > bs) { bs = sc; best = i; } });
+    (best >= 0 ? prog[best] : rest).push(g);
+  });
+  return { prog, rest };
 }
 const countryOn = (iso) => (stageOn(iso) || stageById[dayRow(iso)?.[1]])?.c || "fr";
 // étape où l'on se trouve, même un jour de trajet (train de nuit…) : la dernière commencée
@@ -1081,9 +1099,12 @@ const whereOn = (iso) => stageOn(iso) || stageById[dayRow(iso)?.[1]] || (iso >= 
 /* ---------- Dépenses ---------- */
 // Réservations payées → comptées dans le budget (un hôtel est réparti sur ses nuits)
 const RESA_CAT = { hotel: "logement", vol: "transport", train: "transport", bus: "transport", moto: "transport", activite: "activite", admin: "autre" };
+// payé pour de vrai : un montant, quelqu'un qui a payé, et pas un « sur place » encore à venir
+const isPaid = (r) => Number(r.paid) > 0 && r.paidBy !== "" && !(r.payOnSite && (r.date || "9") >= todayIso());
+const dueAmt = (r) => (Number(r.paid) > 0 ? +r.paid : priceEur(r.price));
 function resaSpend() {
   const out = [];
-  S.resas.filter((r) => Number(r.paid) > 0 && r.date).forEach((r) => {
+  S.resas.filter((r) => isPaid(r) && r.date).forEach((r) => {
     const n = r.type === "hotel" ? Number((r.title || "").match(/\((\d+) nuits?\)/)?.[1] || 1) : 1;
     for (let i = 0; i < n; i++) {
       const iso = isoOf(new Date(D(r.date).getTime() + i * 86400000));
@@ -1181,11 +1202,11 @@ function lodgingData() {
   let est = 0, real = 0, nReal = 0; const items = [];
   const rows = STAGES.filter((st) => STAYS[st.id]).map((st) => {
     const e = stayEst(st), hs = hotelsFor(st).concat(st.id === "croisiere" ? S.resas.filter((r) => r.type !== "hotel" && /croisi/i.test(r.title || "")) : []);
-    const amt = (r) => (r.paid > 0 ? +r.paid : priceEur(r.price));
+    const amt = dueAmt;
     const done = hs.length && hs.every((r) => r.status === "reserve" && amt(r) != null);
     const names = hs.filter((r) => r.status === "reserve").map((r) => `<small class="lname">✓ ${esc(r.title)}${r.ref ? " · n° " + esc(r.ref) : ""}</small>`).join("");
     if (done) { const v = hs.reduce((t, r) => t + amt(r), 0); real += v; nReal++;
-      hs.forEach((r) => items.push({ st: st.id, c: st.c, cat: "logement", eur: amt(r), kind: r.paid > 0 ? "paid" : "planned", label: r.title, id: r.id }));
+      hs.forEach((r) => items.push({ st: st.id, c: st.c, cat: "logement", eur: amt(r), kind: isPaid(r) ? "paid" : "planned", label: r.title, id: r.id }));
       return `<div class="lrow done"><span>${esc(st.name)}</span><b>✓ ${money(Math.round(v))}</b>${names}${e ? `<small>estimé ${money(Math.round(e))}${v < e ? ` · ${money(Math.round(e - v))} d'économie` : ""}</small>` : ""}</div>`; }
     if (e == null) return ""; est += e; items.push({ st: st.id, c: st.c, cat: "logement", eur: e, kind: "est", label: st.name });
     return `<div class="lrow"><span>${esc(st.name)}</span><b>≈ ${money(Math.round(e))}</b>${names}${hs.some((r) => r.status === "reserve") ? `<small>${hs.every((r) => r.status === "reserve") ? "réservé, prix à remplir dans la fiche" : "en partie réservé"}</small>` : `<small class="lnot">pas encore réservé</small>`}</div>`;
@@ -1199,8 +1220,8 @@ function costItems() {
   S.expenses.forEach((e) => items.push({ st: stageOn(e.date)?.id, c: e.country || countryOn(e.date), cat: e.cat || "autre", eur: e.eur || 0, kind: "paid", label: e.desc || CATEGORIES[e.cat] || "Dépense" }));
   S.resas.filter((r) => r.type !== "hotel" && !/croisi/i.test(r.title || "")).forEach((r) => {
     // prix estimés des fiches = par personne (le montant payé, lui, est pour 2)
-    const v = r.paid > 0 ? +r.paid : priceEur(r.price) * 2; if (!(v >= 0)) return;
-    items.push({ st: stageOn(r.date)?.id, c: countryOn(r.date), cat: RESA_CAT[r.type] || "autre", eur: v, kind: r.paid > 0 ? "paid" : r.status === "reserve" ? "planned" : "est", label: r.title, id: r.id });
+    const v = Number(r.paid) > 0 ? +r.paid : priceEur(r.price) * 2; if (!(v >= 0)) return;
+    items.push({ st: stageOn(r.date)?.id, c: countryOn(r.date), cat: RESA_CAT[r.type] || "autre", eur: v, kind: isPaid(r) ? "paid" : r.status === "reserve" ? "planned" : "est", label: r.title, id: r.id });
   });
   // repas pour 2 par jour selon le pays (estimation : street food et petits restos, un verre de temps en temps)
   const MEAL = { hk: 60, cn: 30, vn: 22, kh: 25, my: 35 }, meals = {};
@@ -1232,16 +1253,16 @@ function stageBreak(c, items) {
 const catLegend = () => `<p class="catleg">${Object.keys(CATEGORIES).map((k) => `<span><i style="background:${CAT_COL[k]}"></i>${esc(CATEGORIES[k])}</span>`).join("")}</p>`;
 function resaPayCard() {
   const P = people(), t = todayIso();
-  const paid = S.resas.filter((r) => r.paid > 0).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-  const soon = S.resas.filter((r) => !(r.paid > 0) && r.payOn && !r.payOnSite).sort((a, b) => a.payOn.localeCompare(b.payOn));
-  const site = S.resas.filter((r) => !(r.paid > 0) && r.payOnSite).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const paid = S.resas.filter(isPaid).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const soon = S.resas.filter((r) => !isPaid(r) && r.payOn && !r.payOnSite).sort((a, b) => a.payOn.localeCompare(b.payOn));
+  const site = S.resas.filter((r) => !isPaid(r) && r.payOnSite).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   if (!paid.length && !soon.length && !site.length) return "";
   const sum = (l, f) => l.reduce((t, r) => t + (f(r) || 0), 0);
-  const unknown = (l) => l.some((r) => priceEur(r.price) == null);
+  const unknown = (l) => l.some((r) => dueAmt(r) == null);
   const row = (r, right, sub) => `<button class="payrow" data-resa="${esc(r.id)}"><span><b>${esc(r.title)}</b><small>${sub}</small></span><span class="pamt">${right}</span></button>`;
   const grp = (cls, icon, title, list, total, rows, open) => list.length ? `<details class="paygrp ${cls}" ${open ? "open" : ""}><summary><span>${icon} ${title} · ${list.length}</span><b>${total}</b></summary>${rows}</details>` : "";
-  const amt = (r) => priceEur(r.price) != null ? money(Math.round(priceEur(r.price))) : esc(r.price || "?");
-  const total = (l) => (unknown(l) ? "≥ " : "") + money(Math.round(sum(l, (r) => priceEur(r.price))));
+  const amt = (r) => dueAmt(r) != null ? money(Math.round(dueAmt(r))) : esc(r.price || "?");
+  const total = (l) => (unknown(l) ? "≥ " : "") + money(Math.round(sum(l, dueAmt)));
   return `<h2 class="sect">Réservations : où en est l'argent</h2><div class="card paycard">
     ${grp("paid", "✅", "Déjà payé", paid, money(Math.round(sum(paid, (r) => r.paid))), paid.map((r) => row(r, money(r.paid), `${esc(fmt(r.date))}${r.paidBy ? " · payé par " + esc(P[r.paidBy] || "") : ""}`)).join(""), false)}
     ${grp("soon", "💳", "À payer bientôt", soon, total(soon), soon.map((r) => row(r, amt(r), `${r.payOn < t ? "⚠️ " : ""}prélevé le ${esc(fmt(r.payOn))}`)).join(""), true)}
