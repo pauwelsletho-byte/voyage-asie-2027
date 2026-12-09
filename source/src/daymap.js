@@ -4,7 +4,7 @@ import GEO from "./geo.json";
 import ROUTES from "./routes.json";
 import { PLAN, HOTEL_ZONE, dayStops, legMode } from "./plan.js";
 
-const MODE = { w: ["🚶", "#10876A", "6 7", "à pied"], d: ["🚕", "#2F6FD6", null, "taxi"], t: ["🚆", "#8A8F98", "2 8", ""] };
+const MODE = { w: ["🚶", "#10876A", "6 7", "à pied"], d: ["🚕", "#2F6FD6", null, "taxi"], t: ["🚆", "#8A8F98", "2 8", ""], b: ["🚌", "#E08A1E", "2 8", "navette du parc"] };
 
 // décodage des polylignes OSRM (précision 5)
 function decode(s) {
@@ -64,14 +64,15 @@ export async function initDayMap(root, iso, hotelOf, goTo) {
     const A = pts[i - 1], B = pts[i], a = A.p, b = B.p, d = km(a, b);
     if (d < 0.05) continue;
     const m = legMode(B.m || "h", d, !!(A.hotel || B.hotel));
-    let r = m === "t" ? null : await route(a, b, m);
-    if (r && r[2] < d * 0.5) r = null; // pas de route (île, sentier inconnu) : trait droit
+    let r = m === "t" || m === "b" ? null : await route(a, b, m);
+    // pas de route (île, sentier inconnu) ou détour absurde (route hors du parc…) : trait droit, sans durée inventée
+    if (r && (r[2] < d * 0.5 || (d > 1 && r[2] > d * 3.5))) r = null;
     const [ic, col, dash, word] = MODE[m] || MODE.d;
     const dur = r ? (r[1] >= 60 ? Math.floor(r[1] / 60) + " h " + String(r[1] % 60).padStart(2, "0") : r[1] + " min") : "";
     const to = B.end ? "retour à l'hôtel" : B.l ? B.l[2] : "";
     const line = L.polyline(r ? decode(r[0]) : [a, b], { color: col, weight: 4, opacity: .85, dashArray: r ? dash : MODE.t[2] })
       .bindPopup(`<b>${ic} ${word ? word[0].toUpperCase() + word.slice(1) : ""}${dur ? " · " + dur : ""}${r ? " · " + r[2] + " km" : ""}</b><br>→ ${to}`).addTo(group);
-    if (dur) line.bindTooltip(`${ic} ${dur}`, { permanent: true, direction: "center", className: "dmleg" });
+    if (dur || word) line.bindTooltip(`${ic} ${dur || word}`, { permanent: true, direction: "center", className: "dmleg" });
   }
   // lieux numérotés dans l'ordre de la journée (même lieu : un seul point)
   const seen = new Map(); let n = 0;

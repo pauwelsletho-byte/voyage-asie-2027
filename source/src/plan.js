@@ -81,12 +81,12 @@ export const PLAN = {
   "2027-07-01": [
     ["06:45", "🥐", "Petit-déjeuner, petit sac", "Eau, K-way, passeport"],
     ["07:00", "🎫", "Entrée porte ouest", "Billet nominatif, empreinte au premier passage", { r: "Parc de Wulingyuan" }],
-    ["07:30", "🚌", "Navette → Yuanjiajie", "Avant les groupes", { go: ["袁家界", "d"] }],
+    ["07:30", "🚌", "Navette → Yuanjiajie", "Avant les groupes", { go: ["袁家界", "b"] }],
     ["08:00", "⛰", "Yuanjiajie, les montagnes d'Avatar", "Premier pont sous le ciel, Hallelujah"],
     ["11:00", "🛗", "Ascenseur Bailong vers le bas", "1 min · environ 8 € par trajet", { go: ["百龙天梯", "w"] }],
     ["11:30", "🥾", "Golden Whip", "Sentier plat le long du ruisseau · pique-nique, gare aux macaques", { go: ["金鞭溪", "w"] }],
     ["14:30", "🛗", "Remontée par l'ascenseur Bailong", ""],
-    ["15:30", "🚌", "Navettes → porte ouest", "", { go: ["杨家界索道", "d"] }],
+    ["15:30", "🚌", "Navettes → porte ouest", "", { go: ["杨家界索道", "b"] }],
     ["17:00", "🛏", "Retour à l'auberge, repos", "Faire réserver le taxi de demain 11 h 30", { r: "Auberge porte ouest" }],
   ],
   "2027-07-03": [

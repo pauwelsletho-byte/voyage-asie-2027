@@ -1066,7 +1066,7 @@ function dayTimeline(iso, here) {
       <span class="tlt">${esc(l.t)}</span><span class="tli">${l.ic}</span>
       <span class="tlw"><b>${esc(l.what)}</b>${l.sub ? `<small>${esc(l.sub)}</small>` : ""}
         <span class="tlb">${l.r ? (l.r.files?.length ? `<button class="chip on" data-f="${esc(l.r.files[0])}">🎫 Billet</button>` : `<button class="chip ${l.r.status === "reserve" ? "" : "todo"}" data-resa="${esc(l.r.id)}">${l.r.status === "reserve" ? "✓ Réservé" : "À réserver"}</button>`) : ""}${(() => { const q = l.x.go?.[0] || l.x.loc?.[0] || (l.r?.type === "hotel" && !/^Check-out|^Late/.test(l.what) ? l.r.localAddr || l.r.place : ""); if (!q) return "";
-          const m = { t: "r" }[l.x.go?.[1]] || l.x.go?.[1] || (/[🚇🚆🚄🚌]/u.test(l.ic) ? "r" : "d");
+          const m = { t: "r", b: "r", h: "w" }[l.x.go?.[1]] || l.x.go?.[1] || (/[🚇🚆🚄🚌]/u.test(l.ic) ? "r" : "d");
           return `<button class="chip go" data-go-q="${esc(q)}" data-go-l="${esc(l.what)}" data-go-s="${esc(here?.id || "")}" data-go-m="${m}">🧭 Y aller</button>`; })()}${l.x.loc ? `<button class="chip" data-show-loc="${esc(l.x.loc[0])}" data-show-fr="${esc(l.x.loc[1])}" data-show-lang="${esc(l.x.loc[2])}">Montrer au chauffeur</button>` : ""}</span>${prog[i].map(([sid, it]) => guideItem(stageById[sid], it, false)).join("")}</span></div>`).join("")}</div>
     ${rest.length ? `<h2 class="sect">Aussi au programme</h2><div class="card guide">${rest.map(([sid, it]) => guideItem(stageById[sid], it, false)).join("")}</div>` : ""}`;
 }
