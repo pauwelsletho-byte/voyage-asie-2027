@@ -885,8 +885,8 @@ function openResa(r) {
       </div>
       <label class="onsite"><input type="checkbox" name="payOnSite" ${r.payOnSite ? "checked" : ""}><span>💵 Paiement sur place <small>(à l'arrivée, rappel la veille et le jour même)</small></span></label>
       <div class="two">
-        <label>Montant payé pour 2 (€)<input name="paid" inputmode="decimal" value="${esc(r.paid ?? "")}" placeholder="Une fois payé"></label>
-        <label>Payé par<select name="paidBy"><option value="" ${!(r.paidBy ?? (r.paid ? me() : "")) ? "selected" : ""}>Pas encore payé</option>${Object.entries(people()).map(([k, n]) => `<option value="${k}" ${(r.paidBy ?? (r.paid ? me() : "")) === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+        <label>Montant pour 2 (€)<input name="paid" inputmode="decimal" value="${esc(r.paid ?? "")}" placeholder="Montant total"></label>
+        <label>Payé ou à payer par<select name="paidBy"><option value="" ${!(r.paidBy ?? (r.paid ? me() : "")) ? "selected" : ""}>Pas encore choisi</option>${Object.entries(people()).map(([k, n]) => `<option value="${k}" ${(r.paidBy ?? (r.paid ? me() : "")) === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
       </div>
       <label>Adresse ou lieu<input name="place" value="${esc(r.place || "")}"></label>
       <label>Adresse en langue locale (à montrer au chauffeur)<textarea name="localAddr" rows="2" placeholder="Copiez ici l'adresse en chinois ou en vietnamien de la confirmation">${esc(r.localAddr || "")}</textarea></label>
@@ -950,7 +950,7 @@ function openResa(r) {
     } catch (err) { box.innerHTML = `<p class="muted small">Lecture du PDF impossible (${esc(err.message)}).</p>`; }
   }
   const collect = () => { const f = $("#rf", sh).elements; return { type: f.type.value, title: f.title.value.trim(), status: f.status.value, date: f.date.value, time: f.time.value, ref: f.ref.value.trim(), price: f.price.value.trim(), paid: parseFloat(String(f.paid.value).replace(",", ".").replace(/[^\d.]/g, "")) || null, paidBy: f.paidBy.value, place: f.place.value.trim(), localAddr: f.localAddr.value.trim(), notes: f.notes.value.trim(), cancelBy: f.cancelBy.value, payOnSite: f.payOnSite.checked, payOn: f.payOnSite.checked ? "" : f.payOn.value }; };
-  $("#rf", sh).elements.payOnSite.onchange = (e) => { const f = $("#rf", sh).elements, p = f.payOn; p.disabled = e.target.checked; if (e.target.checked) { p.value = ""; f.paidBy.value = ""; } };
+  $("#rf", sh).elements.payOnSite.onchange = (e) => { const f = $("#rf", sh).elements, p = f.payOn; p.disabled = e.target.checked; if (e.target.checked) { p.value = ""; } };
   const ga = $("#goaddr", sh); if (ga) ga.onclick = () => openGo(r.localAddr || r.place, r.title, (stageOn(r.date) || {}).id);
   const sa = $("#showaddr", sh); if (sa) sa.onclick = () => showBig($("#rf", sh).elements.localAddr.value, $("#rf", sh).elements.title.value);
   $("#rf", sh).onsubmit = async (e) => { e.preventDefault(); const c = collect(); store().put("resas", r.id, { ...c, files, by: S.user?.email || "" }); closeSheet();
@@ -1092,8 +1092,8 @@ const whereOn = (iso) => stageOn(iso) || stageById[dayRow(iso)?.[1]] || (iso >= 
 /* ---------- Dépenses ---------- */
 // Réservations payées → comptées dans le budget (un hôtel est réparti sur ses nuits)
 const RESA_CAT = { hotel: "logement", vol: "transport", train: "transport", bus: "transport", moto: "transport", activite: "activite", admin: "autre" };
-// payé pour de vrai : un montant, quelqu'un qui a payé, et pas un « sur place » encore à venir
-const isPaid = (r) => Number(r.paid) > 0 && r.paidBy !== "" && !(r.payOnSite && (r.date || "9") >= todayIso());
+// le payeur peut être choisi d'avance (carte enregistrée) : la date de prélèvement ou le « sur place » décident
+const isPaid = (r) => Number(r.paid) > 0 && r.paidBy !== "" && !(r.payOnSite && (r.date || "9") >= todayIso()) && !(r.payOn && r.payOn > todayIso());
 const dueAmt = (r) => (Number(r.paid) > 0 ? +r.paid : priceEur(r.price));
 function resaSpend() {
   const out = [];
