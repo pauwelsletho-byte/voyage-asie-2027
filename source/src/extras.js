@@ -12,7 +12,7 @@ export const CURRENCIES = {
 };
 export const CURRENCY_OF = { hk: "HKD", cn: "CNY", vn: "VND", kh: "USD", my: "MYR", fr: "EUR" };
 
-export const CATEGORIES = { repas: "Repas", logement: "Hébergement", transport: "Transport", activite: "Activités", achat: "Achats", autre: "Autre" };
+export const CATEGORIES = { repas: "Repas", logement: "Hébergement", vol: "Vols", transport: "Transport (train, bus, taxi…)", activite: "Activités", achat: "Achats", autre: "Autre" };
 
 // Phrases de survie : [français, écriture locale, prononciation]
 export const PHRASES = [

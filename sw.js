@@ -1,6 +1,6 @@
 // Garde l'app sur le téléphone pour qu'elle s'ouvre sans réseau.
 // Avec du réseau : toujours la dernière version (réseau d'abord) ; sans réseau : la copie gardée.
-const VERSION = "mxlzxjv9";
+const VERSION = "mxm02fug";
 const CACHE = "asie2027-" + VERSION;
 const SHELL = ["./", "./index.html", "./app.js", "./styles.css", "./leaflet.css", "./manifest.webmanifest", "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./pdfjs/pdf.min.js", "./pdfjs/pdf.worker.min.js"];
 

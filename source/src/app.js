@@ -1092,7 +1092,7 @@ const whereOn = (iso) => stageOn(iso) || stageById[dayRow(iso)?.[1]] || (iso >= 
 
 /* ---------- Dépenses ---------- */
 // Réservations payées → comptées dans le budget (un hôtel est réparti sur ses nuits)
-const RESA_CAT = { hotel: "logement", vol: "transport", train: "transport", bus: "transport", moto: "transport", activite: "activite", admin: "autre" };
+const RESA_CAT = { hotel: "logement", vol: "vol", train: "transport", bus: "transport", moto: "transport", activite: "activite", admin: "autre" };
 // le payeur peut être choisi d'avance (carte enregistrée) : la date de prélèvement ou le « sur place » décident
 const isPaid = (r) => Number(r.paid) > 0 && r.paidBy !== "" && !(r.payOnSite && (r.date || "9") >= todayIso()) && !(r.payOn && r.payOn > todayIso());
 const dueAmt = (r) => (Number(r.paid) > 0 ? +r.paid : priceEur(r.price));
@@ -1209,7 +1209,7 @@ function lodgingData() {
   return { rows, items, est, real, nReal };
 }
 // Tout ce que coûte le voyage : payé, réservé à payer, ou estimé (une ligne par montant, avec son étape et son poste)
-const CAT_COL = { logement: "#2E7D6B", transport: "#3B6EA8", activite: "#D08A2E", repas: "#C0533A", achat: "#8A5BB0", autre: "#8A9490" };
+const CAT_COL = { logement: "#2E7D6B", vol: "#5B4FB5", transport: "#3B6EA8", activite: "#D08A2E", repas: "#C0533A", achat: "#8A5BB0", autre: "#8A9490" };
 function costItems() {
   const L = lodgingData(), items = [...L.items];
   S.expenses.forEach((e) => items.push({ st: whereOn(e.date)?.id, c: e.country || countryOn(e.date), cat: e.cat || "autre", eur: e.eur || 0, kind: "paid", label: e.desc || CATEGORIES[e.cat] || "Dépense" }));
