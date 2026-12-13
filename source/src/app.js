@@ -1211,11 +1211,11 @@ function lodgingData() {
 const CAT_COL = { logement: "#2E7D6B", transport: "#3B6EA8", activite: "#D08A2E", repas: "#C0533A", achat: "#8A5BB0", autre: "#8A9490" };
 function costItems() {
   const L = lodgingData(), items = [...L.items];
-  S.expenses.forEach((e) => items.push({ st: stageOn(e.date)?.id, c: e.country || countryOn(e.date), cat: e.cat || "autre", eur: e.eur || 0, kind: "paid", label: e.desc || CATEGORIES[e.cat] || "Dépense" }));
+  S.expenses.forEach((e) => items.push({ st: whereOn(e.date)?.id, c: e.country || countryOn(e.date), cat: e.cat || "autre", eur: e.eur || 0, kind: "paid", label: e.desc || CATEGORIES[e.cat] || "Dépense" }));
   S.resas.filter((r) => r.type !== "hotel" && !/croisi/i.test(r.title || "")).forEach((r) => {
     // prix estimés des fiches = par personne (le montant payé, lui, est pour 2)
     const v = Number(r.paid) > 0 ? +r.paid : priceEur(r.price) * 2; if (!(v >= 0)) return;
-    items.push({ st: stageOn(r.date)?.id, c: countryOn(r.date), cat: RESA_CAT[r.type] || "autre", eur: v, kind: isPaid(r) ? "paid" : r.status === "reserve" ? "planned" : "est", label: r.title, id: r.id });
+    items.push({ st: whereOn(r.date)?.id, c: whereOn(r.date)?.c || countryOn(r.date), cat: RESA_CAT[r.type] || "autre", eur: v, kind: isPaid(r) ? "paid" : r.status === "reserve" ? "planned" : "est", label: r.title, id: r.id });
   });
   // repas pour 2 par jour selon le pays (estimation : street food et petits restos, un verre de temps en temps)
   const MEAL = { hk: 60, cn: 30, vn: 22, kh: 25, my: 35 }, meals = {};
