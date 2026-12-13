@@ -1144,16 +1144,16 @@ function budgetDaily(ex, budget) {
     </section>`;
   }
   const rows = Object.keys(plan.nDays).map((c) => {
-    const planned = plan.perDay(c) * plan.nDays[c], sp = by[c] || 0;
+    const planned = plan.perDay(c) * plan.nDays[c], sp = by[c] || 0, k = kindSum(CI.filter((i) => i.c === c)), tot = k.paid + k.planned + k.est;
     const elapsed = plan.days.filter(([iso, cc]) => cc === c && iso <= t).length;
-    return `<details class="cdet"><summary><div class="cbar ${sp > planned ? "over" : ""}" style="--c:${COUNTRIES[c].color}"><span>${esc(COUNTRIES[c].name)} <small class="muted">· ${plan.nDays[c]} j</small></span>
-      <b>${sp ? money(Math.round(sp)) + " <small>/ " : "<small>"}${money(Math.round(planned))}</small></b><i style="--p:${Math.min(1, sp / planned)}"></i>
-      <small class="muted cday">Prévu ${money(Math.round(plan.perDay(c)))} par jour${elapsed && sp ? ` · dépensé ${money(Math.round(sp / elapsed))} par jour en moyenne` : ""}</small></div></summary>${stageBreak(c, CI)}</details>`;
+    return `<details class="cdet"><summary><div class="cbar ${tot > planned ? "over" : ""}" style="--c:${COUNTRIES[c].color}"><span>${esc(COUNTRIES[c].name)} <small class="muted">· ${plan.nDays[c]} j</small></span>
+      <b>${money(Math.round(tot))} <small>/ ${money(Math.round(planned))} prévus</small></b>${kindBar(k, planned)}
+      <small class="muted cday">${kindTxt(k)}${elapsed && sp ? ` · dépensé ${money(Math.round(sp / elapsed))} par jour sur place` : ""}</small></div></summary>${stageBreak(c, CI)}</details>`;
   }).join("");
   const fr = by.fr || 0;
   const other = `<details class="cdet"><summary><div class="cbar ${fr > INTL_EST ? "over" : ""}" style="--c:${COUNTRIES.fr.color}"><span>Vols internationaux et divers</span><b>${fr ? money(Math.round(fr)) + " <small>/ " : "<small>"}${money(INTL_EST)}</small></b><i style="--p:${Math.min(1, fr / INTL_EST)}"></i></div></summary>${catBreak(ex.filter((e) => (e.country || countryOn(e.date)) === "fr"), COUNTRIES.fr.color)}</details>`;
-  return `${top}<h2 class="sect">Par pays et par lieu</h2><div class="card">${catLegend()}${rows}${other}
-    <p class="muted small">Touchez un pays pour le détail par lieu : la barre montre la part de chaque poste (payé, à payer et estimé). La barre du pays compare ce qui est déjà payé au budget prévu. Tout compte : dépenses sur place et réservations payées (un hôtel est réparti sur ses nuits). Le budget est réparti selon le coût de la vie, plus élevé à Hong Kong et en Malaisie, plus bas au Vietnam ; il se règle dans Outils › Réglages.</p></div>`;
+  return `${top}<h2 class="sect">Par pays et par lieu</h2><div class="card">${rows}${other}
+    <p class="muted small">Total par pays = payé + réservé à payer + estimé (ce qui n’est pas encore réservé). Barre : foncé payé, moyen à payer, clair estimé, comparé au budget prévu. Touchez un pays, puis un lieu, pour le détail ligne par ligne. Tout compte : dépenses sur place et réservations payées (un hôtel est réparti sur ses nuits). Le budget est réparti selon le coût de la vie, plus élevé à Hong Kong et en Malaisie, plus bas au Vietnam ; il se règle dans Outils › Réglages.</p></div>`;
 }
 
 function viewMoney() {
@@ -1235,16 +1235,23 @@ function postesCard() {
   return `<h2 class="sect">Par poste · ${money(Math.round(tot))} au total</h2><div class="card paycard">${rows}
     <p class="muted small">Payé, réservé à payer, ou estimé tant que ce n'est pas réservé. Hébergement : estimation par étape (double en été), remplacée par le vrai prix dès que la fiche est « Réservé » avec un prix. Activités et trajets : prix par personne × 2, d'après le guide. Repas : 22 € par jour pour 2 au Vietnam, 25 € au Cambodge, 30 € en Chine, 35 € en Malaisie, 60 € à Hong Kong.</p></div>`;
 }
-// détail d'un pays par étape, avec une barre découpée par poste
+// payé / à payer / estimé
+const kindSum = (l) => l.reduce((k, i) => ((k[i.kind] += i.eur), k), { paid: 0, planned: 0, est: 0 });
+const kindTxt = (k) => [k.paid && `${money(Math.round(k.paid))} payé`, k.planned && `${money(Math.round(k.planned))} à payer`, k.est && `≈ ${money(Math.round(k.est))} estimé`].filter(Boolean).join(" · ") || "rien de prévu";
+const kindBar = (k, max) => { const m = Math.max(max || 0, k.paid + k.planned + k.est) || 1;
+  return `<i class="kbar">${["paid", "planned", "est"].map((x) => k[x] ? `<em class="${x}" style="width:${(k[x] / m) * 100}%"></em>` : "").join("")}</i>`; };
+// détail d'un pays : chaque lieu, ses postes et chaque montant
 function stageBreak(c, items) {
-  const sts = STAGES.filter((st) => st.c === c), byS = {};
-  items.filter((i) => i.c === c).forEach((i) => { const k = i.st || "_"; (byS[k] ||= {})[i.cat] = ((byS[k] ||= {})[i.cat] || 0) + i.eur; });
-  const row = (name, m) => { const v = Object.values(m).reduce((a, b) => a + b, 0);
-    return `<div class="srow"><span>${esc(name)}</span><b>${money(Math.round(v))}</b><i class="stack">${Object.keys(CATEGORIES).filter((k) => m[k]).map((k) => `<em style="flex:${m[k]};background:${CAT_COL[k]}" title="${esc(CATEGORIES[k])} ${money(Math.round(m[k]))}"></em>`).join("")}</i></div>`; };
-  const out = sts.filter((st) => byS[st.id]).map((st) => row(st.name, byS[st.id])).join("") + (byS._ ? row("Autres (trajets entre étapes…)", byS._) : "");
+  const groups = {};
+  items.filter((i) => i.c === c).forEach((i) => (groups[i.st && stageById[i.st]?.c === c ? i.st : "_"] ||= []).push(i));
+  const block = (name, list) => { const k = kindSum(list), tot = k.paid + k.planned + k.est;
+    const cats = Object.keys(CATEGORIES).filter((cat) => list.some((i) => i.cat === cat)).map((cat) => { const li = list.filter((i) => i.cat === cat).sort((x, y) => y.eur - x.eur);
+      return `<div class="scat"><p><i style="background:${CAT_COL[cat]}"></i><b>${esc(CATEGORIES[cat])}</b><span>${money(Math.round(li.reduce((t, i) => t + i.eur, 0)))}</span></p>
+        ${li.map((i) => `<div class="sitem ${i.kind}"><span>${esc(i.label)}</span><small>${KIND[i.kind]}</small><b>${money(Math.round(i.eur))}</b></div>`).join("")}</div>`; }).join("");
+    return `<details class="sdet"><summary><span>${esc(name)}</span><b>${money(Math.round(tot))}</b><small>${kindTxt(k)}</small></summary>${cats}</details>`; };
+  const out = STAGES.filter((st) => st.c === c && groups[st.id]).map((st) => block(st.name, groups[st.id])).join("") + (groups._ ? block("Trajets entre étapes et divers", groups._) : "");
   return `<div class="cbreak">${out || `<p class="muted small">Rien de prévu pour l'instant.</p>`}</div>`;
 }
-const catLegend = () => `<p class="catleg">${Object.keys(CATEGORIES).map((k) => `<span><i style="background:${CAT_COL[k]}"></i>${esc(CATEGORIES[k])}</span>`).join("")}</p>`;
 function resaPayCard() {
   const P = people(), t = todayIso();
   const paid = S.resas.filter(isPaid).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
