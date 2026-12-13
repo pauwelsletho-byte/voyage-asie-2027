@@ -918,7 +918,8 @@ function openResa(r) {
         const id = await store().saveFile(prepared);
         files.push(id); drawFiles();
         if (f.type === "application/pdf") await fillFromPdf(f);
-        if (!isNew || $("#rf", sh).elements.title.value) await store().put("resas", r.id, { ...(isNew ? collect() : {}), files });
+        $("#rf", sh).elements.status.value = "reserve"; // un billet ajouté = c'est réservé, enregistré tout de suite
+        if (!isNew || $("#rf", sh).elements.title.value) await store().put("resas", r.id, { ...(isNew ? collect() : {}), files, status: "reserve" });
       } catch (err) { fs.textContent = "Impossible d'ajouter ce fichier : " + err.message; continue; }
     }
     if (!fs.textContent.startsWith("Impossible")) fs.textContent = navigator.onLine ? "" : "Hors ligne : le fichier sera envoyé à l'autre téléphone au retour du réseau.";
@@ -943,9 +944,9 @@ function openResa(r) {
       if (got.payOnSite && !f.payOnSite.checked) { f.payOnSite.checked = true; f.payOn.value = ""; f.payOn.disabled = true; done.push("paiement sur place"); }
       else set("payOn", got.payOn, "paiement le " + (got.payOn ? fmt(got.payOn) : ""));
       set("localAddr", got.localAddr, "adresse locale");
-      if (done.length && f.status.value !== "reserve") { f.status.value = "reserve"; done.push("statut Réservé"); }
+      done.push("statut Réservé");
       const miss = [!got.paid && "prix", !got.cancelBy && "date d'annulation", !got.payOn && !got.payOnSite && "date de paiement"].filter(Boolean);
-      box.innerHTML = done.length ? `<p class="okmsg">Rempli depuis le PDF : ${esc(done.join(" · "))}. Vérifiez puis touchez Enregistrer.</p>${miss.length ? `<p class="muted small">Pas trouvé : ${esc(miss.join(", "))}. À remplir à la main si besoin.</p>` : ""}`
+      box.innerHTML = done.length ? `<p class="okmsg">Rempli depuis le PDF : ${esc(done.join(" · "))}. Le statut Réservé est déjà enregistré ; vérifiez le reste puis touchez Enregistrer.</p>${miss.length ? `<p class="muted small">Pas trouvé : ${esc(miss.join(", "))}. À remplir à la main si besoin.</p>` : ""}`
         : `<p class="muted small">Je n'ai rien trouvé à remplir dans ce PDF. Envoyez-le à Claude dans la conversation si besoin.</p>`;
     } catch (err) { box.innerHTML = `<p class="muted small">Lecture du PDF impossible (${esc(err.message)}).</p>`; }
   }
