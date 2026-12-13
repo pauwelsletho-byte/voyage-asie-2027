@@ -826,6 +826,170 @@ TRIGGER:PT9H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:cancel-seed-16-hotel-shangri-la-2-nuits-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270708
+DTEND;VALUE=DATE:20270709
+SUMMARY:⏳ Dernier jour pour annuler gratuitement : Hôtel Shangri-La (2 n
+ uits)
+DESCRIPTION:Annulation gratuite jusqu'au 08/07/2027 inclus. Réservation 
+ n° 5313002609.\n\nDétails et liens dans l'appli : https://pauwelsletho-
+ byte.github.io/voyage-asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Hôtel Shangri-La 
+ (2 nuits)
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Hôtel Shangri-La 
+ (2 nuits)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Hôtel Shangri-La 
+ (2 nuits)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:onsite-seed-16-hotel-shangri-la-2-nuits-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270708
+DTEND;VALUE=DATE:20270709
+SUMMARY:💵 À payer sur place : Hôtel Shangri-La (2 nuits)
+DESCRIPTION:Paiement à l'arrivée (108). Prévoir la carte ou du liquide.\
+ n\nDétails et liens dans l'appli : https://pauwelsletho-byte.github.io/
+ voyage-asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💵 À payer sur place : Hôtel Shangri-La (2 nuits)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💵 À payer sur place : Hôtel Shangri-La (2 nuits)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cancel-seed-18-guesthouse-dali-2-nuits-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270711
+SUMMARY:⏳ Dernier jour pour annuler gratuitement : Dali Lanna hotel (2 n
+ uits)
+DESCRIPTION:Annulation gratuite jusqu'au 10/07/2027 inclus. Réservation 
+ n° 5471828663.\n\nDétails et liens dans l'appli : https://pauwelsletho-
+ byte.github.io/voyage-asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Dali Lanna hotel 
+ (2 nuits)
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Dali Lanna hotel 
+ (2 nuits)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Dali Lanna hotel 
+ (2 nuits)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:onsite-seed-18-guesthouse-dali-2-nuits-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270710
+DTEND;VALUE=DATE:20270711
+SUMMARY:💵 À payer sur place : Dali Lanna hotel (2 nuits)
+DESCRIPTION:Paiement à l'arrivée (48). Prévoir la carte ou du liquide.\n
+ \nDétails et liens dans l'appli : https://pauwelsletho-byte.github.io/v
+ oyage-asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💵 À payer sur place : Dali Lanna hotel (2 nuits)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💵 À payer sur place : Dali Lanna hotel (2 nuits)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cancel-seed-20-hotel-kunming-1-nuit-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270712
+DTEND;VALUE=DATE:20270713
+SUMMARY:⏳ Dernier jour pour annuler gratuitement : Hôtel Kunming (1 nuit
+ )
+DESCRIPTION:Annulation gratuite jusqu'au 12/07/2027 inclus. Réservation 
+ n° 6434911008.\n\nDétails et liens dans l'appli : https://pauwelsletho-
+ byte.github.io/voyage-asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Hôtel Kunming (1 
+ nuit)
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Hôtel Kunming (1 
+ nuit)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:⏳ Dernier jour pour annuler gratuitement : Hôtel Kunming (1 
+ nuit)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:pay-seed-20-hotel-kunming-1-nuit-@asie2027
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270712
+DTEND;VALUE=DATE:20270713
+SUMMARY:💳 Paiement : Hôtel Kunming (1 nuit)
+DESCRIPTION:Paiement prévu ce jour-là (33). Prévoir l'argent sur le comp
+ te.\n\nDétails et liens dans l'appli : https://pauwelsletho-byte.github
+ .io/voyage-asie-2027/
+URL:https://pauwelsletho-byte.github.io/voyage-asie-2027/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💳 Paiement : Hôtel Kunming (1 nuit)
+TRIGGER:-P2DT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💳 Paiement : Hôtel Kunming (1 nuit)
+TRIGGER:-PT15H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:💳 Paiement : Hôtel Kunming (1 nuit)
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:cancel-seed-47-auberge-furong-zhen-1-nuit-@asie2027
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20270702
