@@ -1152,8 +1152,9 @@ function budgetDaily(ex, budget) {
   }).join("");
   const fr = by.fr || 0;
   const other = `<details class="cdet"><summary><div class="cbar ${fr > INTL_EST ? "over" : ""}" style="--c:${COUNTRIES.fr.color}"><span>Vols internationaux et divers</span><b>${fr ? money(Math.round(fr)) + " <small>/ " : "<small>"}${money(INTL_EST)}</small></b><i style="--p:${Math.min(1, fr / INTL_EST)}"></i></div></summary>${catBreak(ex.filter((e) => (e.country || countryOn(e.date)) === "fr"), COUNTRIES.fr.color)}</details>`;
-  return `${top}<h2 class="sect">Par pays et par lieu</h2><div class="card">${rows}${other}
-    <p class="muted small">Total par pays = payé + réservé à payer + estimé (ce qui n’est pas encore réservé). Barre : foncé payé, moyen à payer, clair estimé, comparé au budget prévu. Touchez un pays, puis un lieu, pour le détail ligne par ligne. Tout compte : dépenses sur place et réservations payées (un hôtel est réparti sur ses nuits). Le budget est réparti selon le coût de la vie, plus élevé à Hong Kong et en Malaisie, plus bas au Vietnam ; il se règle dans Outils › Réglages.</p></div>`;
+  return `${top}<h2 class="sect">Par pays</h2><div class="card depmode-${S.depMode || "lieu"}" id="depcard"><p class="seg">${[["lieu", "Par lieu"], ["poste", "Par poste"]].map(([k, l]) => `<button class="chip ${(S.depMode || "lieu") === k ? "on" : ""}" data-depmode="${k}">${l}</button>`).join("")}</p>
+      <p class="kleg"><span><i class="paid"></i>Déjà payé</span><span><i class="planned"></i>Réservé, reste à payer</span><span><i class="est"></i>Pas encore réservé (estimation)</span></p>${rows}${other}
+    <p class="muted small">Chaque total additionne trois choses : ce qui est déjà payé, ce qui est réservé mais reste à payer, et une estimation pour ce qui n’est pas encore réservé. La longueur de la barre se compare au budget prévu. Touchez un pays, puis un lieu ou un poste, pour le détail ligne par ligne. Tout compte : dépenses sur place et réservations payées (un hôtel est réparti sur ses nuits). Le budget est réparti selon le coût de la vie, plus élevé à Hong Kong et en Malaisie, plus bas au Vietnam ; il se règle dans Outils › Réglages.</p></div>`;
 }
 
 function viewMoney() {
@@ -1224,7 +1225,7 @@ function costItems() {
   Object.entries(ACT_EST).forEach(([sid, list]) => list.forEach(([label, pp]) => items.push({ st: sid, c: stageById[sid]?.c, cat: "activite", eur: pp * 2, kind: "est", label })));
   return { items, L };
 }
-const KIND = { paid: "✓ payé", planned: "à payer", est: "≈ estimé" };
+const KIND = { paid: "✓ payé", planned: "réservé, à payer", est: "pas réservé" };
 function postesCard() {
   const { items, L } = costItems(), tot = items.reduce((t, i) => t + i.eur, 0);
   const by = {}; items.forEach((i) => { const b = (by[i.cat] ||= { paid: 0, planned: 0, est: 0, list: [] }); b[i.kind] += i.eur; b.list.push(i); });
@@ -1237,7 +1238,7 @@ function postesCard() {
 }
 // payé / à payer / estimé
 const kindSum = (l) => l.reduce((k, i) => ((k[i.kind] += i.eur), k), { paid: 0, planned: 0, est: 0 });
-const kindTxt = (k) => [k.paid && `${money(Math.round(k.paid))} payé`, k.planned && `${money(Math.round(k.planned))} à payer`, k.est && `≈ ${money(Math.round(k.est))} estimé`].filter(Boolean).join(" · ") || "rien de prévu";
+const kindTxt = (k) => [k.paid && `✓ ${money(Math.round(k.paid))} payé`, k.planned && `${money(Math.round(k.planned))} réservé à payer`, k.est && `${money(Math.round(k.est))} pas encore réservé`].filter(Boolean).join(" · ") || "rien de prévu";
 const kindBar = (k, max) => { const m = Math.max(max || 0, k.paid + k.planned + k.est) || 1;
   return `<i class="kbar">${["paid", "planned", "est"].map((x) => k[x] ? `<em class="${x}" style="width:${(k[x] / m) * 100}%"></em>` : "").join("")}</i>`; };
 // détail d'un pays : chaque lieu, ses postes et chaque montant
@@ -1247,10 +1248,19 @@ function stageBreak(c, items) {
   const block = (name, list) => { const k = kindSum(list), tot = k.paid + k.planned + k.est;
     const cats = Object.keys(CATEGORIES).filter((cat) => list.some((i) => i.cat === cat)).map((cat) => { const li = list.filter((i) => i.cat === cat).sort((x, y) => y.eur - x.eur);
       return `<div class="scat"><p><i style="background:${CAT_COL[cat]}"></i><b>${esc(CATEGORIES[cat])}</b><span>${money(Math.round(li.reduce((t, i) => t + i.eur, 0)))}</span></p>
-        ${li.map((i) => `<div class="sitem ${i.kind}"><span>${esc(i.label)}</span><small>${KIND[i.kind]}</small><b>${money(Math.round(i.eur))}</b></div>`).join("")}</div>`; }).join("");
+        ${li.map((i) => `<div class="sitem ${i.kind}"><span>${esc(i.label)}</span><small class="kpill ${i.kind}">${KIND[i.kind]}</small><b>${money(Math.round(i.eur))}</b></div>`).join("")}</div>`; }).join("");
     return `<details class="sdet"><summary><span>${esc(name)}</span><b>${money(Math.round(tot))}</b><small>${kindTxt(k)}</small></summary>${cats}</details>`; };
   const out = STAGES.filter((st) => st.c === c && groups[st.id]).map((st) => block(st.name, groups[st.id])).join("") + (groups._ ? block("Trajets entre étapes et divers", groups._) : "");
-  return `<div class="cbreak">${out || `<p class="muted small">Rien de prévu pour l'instant.</p>`}</div>`;
+  // même chose rangée par poste, chaque ligne avec son lieu
+  const order = (name) => { const k = STAGES.findIndex((st) => st.name === name); return k < 0 ? 999 : k; };
+  const mine = items.filter((i) => i.c === c), where = (i) => (i.st && stageById[i.st]?.c === c ? stageById[i.st].name : "Entre étapes");
+  const posts = Object.keys(CATEGORIES).filter((cat) => mine.some((i) => i.cat === cat)).map((cat) => { const li = mine.filter((i) => i.cat === cat), k = kindSum(li);
+    return `<details class="sdet"><summary><span><i class="pdot" style="--c:${CAT_COL[cat]}"></i> ${esc(CATEGORIES[cat])}</span><b>${money(Math.round(k.paid + k.planned + k.est))}</b><small>${kindTxt(k)}</small></summary>
+      ${[...new Set(li.map(where))].sort((x, y) => order(x) - order(y)).map((w) => { const lw = li.filter((i) => where(i) === w).sort((x, y) => y.eur - x.eur);
+        return `<div class="scat"><p><b>${esc(w)}</b><span>${money(Math.round(lw.reduce((t, i) => t + i.eur, 0)))}</span></p>
+          ${lw.map((i) => `<div class="sitem ${i.kind}"><span>${esc(i.label)}</span><small class="kpill ${i.kind}">${KIND[i.kind]}</small><b>${money(Math.round(i.eur))}</b></div>`).join("")}</div>`; }).join("")}</details>`; }).join("");
+  const none = `<p class="muted small">Rien de prévu pour l'instant.</p>`;
+  return `<div class="cbreak bylieu">${out || none}</div><div class="cbreak byposte">${posts || none}</div>`;
 }
 function resaPayCard() {
   const P = people(), t = todayIso();
@@ -1515,6 +1525,8 @@ function viewSettings() {
 
 function bindExtras(v) {
   v.querySelectorAll("[data-sub]").forEach((b) => (b.onclick = () => { S.sub = b.dataset.sub || null; window.scrollTo(0, 0); render(); }));
+  v.querySelectorAll("[data-depmode]").forEach((b) => (b.onclick = () => { S.depMode = b.dataset.depmode; const c = $("#depcard", v);
+    c.className = "card depmode-" + S.depMode; c.querySelectorAll("[data-depmode]").forEach((x) => x.classList.toggle("on", x === b)); }));
   v.querySelectorAll("[data-exp]").forEach((b) => (b.onclick = () => openExpense(S.expenses.find((e) => e.id === b.dataset.exp))));
   v.querySelectorAll("[data-vault]").forEach((b) => (b.onclick = () => openVault(S.vault.find((x) => x.id === b.dataset.vault))));
   const nv = v.querySelector("[data-newvault]"); if (nv) nv.onclick = () => openVault(null);
